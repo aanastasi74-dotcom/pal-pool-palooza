@@ -69,3 +69,22 @@ export function useCriarCompeticaoWizard() {
     },
   });
 }
+
+export function usePresetPontuacaoCopa() {
+  return useQuery({
+    queryKey: ["wizard-preset-pontuacao", "copa2026"],
+    queryFn: async () => {
+      const ler = async (chave: string) => {
+        const { data, error } = await supabase.rpc("setting_da_competicao", { p_slug: "copa2026", p_key: chave });
+        if (error) throw error;
+        return data as unknown;
+      };
+      const [score_rules, peso_progressivo, top4_windows] = await Promise.all([
+        ler("score_rules"),
+        ler("peso_progressivo"),
+        ler("top4_windows"),
+      ]);
+      return { score_rules, peso_progressivo, top4_windows };
+    },
+  });
+}

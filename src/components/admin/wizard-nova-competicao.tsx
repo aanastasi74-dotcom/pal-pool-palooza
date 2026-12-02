@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Check, CircleDollarSign, FileText, Info, Loader2, Plus, ShieldCheck, Trophy, Users } from "lucide-react";
 import { toast } from "sonner";
@@ -8,7 +8,12 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
-import { slugCompeticaoJaExiste, useCriarCompeticaoWizard, useFormatosWizard, useScoreRulesWizard, WizardCompeticaoError } from "@/lib/queries/wizard-competicao";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Textarea } from "@/components/ui/textarea";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { MarkdownView } from "@/components/markdown-view";
+import { FRASE_PORTAO, gerarTemplateRegulamento, linhasCanonicas, montarSettingsPontuacao, montarTop4Windows, presetPontuacao, validarPontuacao, type PontuacaoWizard, type ScoreRulesWizard } from "@/lib/queries/wizard-pontuacao-rules";
+import { slugCompeticaoJaExiste, useCriarCompeticaoWizard, useFormatosWizard, usePresetPontuacaoCopa, WizardCompeticaoError } from "@/lib/queries/wizard-competicao";
 import {
   gerarSlug,
   montarPayloadWizard,
@@ -31,13 +36,6 @@ const ERROS_RPC: Record<string, { mensagem: string; etapa: number }> = {
 };
 const MENSAGEM_SLUG_DUPLICADO = "Já existe uma competição com esse identificador";
 
-const ROTULOS_SCORE: Record<string, string> = {
-  exato: "Placar exato (cravada)",
-  resultado: "Resultado correto",
-  gols_vencedor: "Gols do vencedor",
-  dif_gols: "Diferença de gols",
-  gols_time: "Gols de um time",
-};
 
 const ROTULOS_FORMATO: Record<string, string> = {
   copa_mundo: "Copa do Mundo (grupos + mata-mata)",
@@ -64,7 +62,20 @@ export function WizardNovaCompeticao() {
   const [verificandoSlug, setVerificandoSlug] = useState(false);
   const [erroEtapa, setErroEtapa] = useState("");
   const { data: formatos = [], isLoading: carregandoFormatos, error: erroFormatos, refetch: recarregarFormatos } = useFormatosWizard();
-  const { data: scoreRules, isLoading: carregandoScore, error: erroScore, refetch: recarregarScore } = useScoreRulesWizard();
+  const { data: presetCopa, isLoading: carregandoScore, error: erroScore, refetch: recarregarScore } = usePresetPontuacaoCopa();
+  const [pontuacao, setPontuacao] = useState<PontuacaoWizard | null>(null);
+  const [regulamento, setRegulamento] = useState<string | null>(null);
+  useEffect(() => {
+    if (presetCopa && !pontuacao) setPontuacao(presetPontuacao(presetCopa));
+  }, [presetCopa, pontuacao]);
+  const scoreRules = pontuacao ? (pontuacao.score as unknown as Record<string, unknown>) : undefined;
+  const templateAtual = pontuacao ? gerarTemplateRegulamento({ nome: form.nome, pontuacao, precoQuota: form.precoQuota, limiteQuotas: form.limiteQuotas }) : "";
+  const textoRegulamento = regulamento ?? templateAtual;
+
+  function atualizarPontuacao(mudanca: Partial<PontuacaoWizard>) {
+    setPontuacao((atual) => (atual ? { ...atual, ...mudanca } : atual));
+    setErroEtapa("");
+  }
   const criar = useCriarCompeticaoWizard();
 
   function atualizar<K extends keyof WizardCompeticaoForm>(chave: K, valor: WizardCompeticaoForm[K]) {
@@ -80,7 +91,7 @@ export function WizardNovaCompeticao() {
   }
 
   function validar(etapaAlvo = etapa) {
-    const erro = validarEtapaWizard(etapaAlvo, form, formatos, scoreRules);
+    const erro = validarEtapaWizard(etapaAlvo, form, formatos, scoreRules) ?? (etapaAlvo === 2 && pontuacao ? validarPontuacao(pontuacao) : null);
     setErroEtapa(erro ?? "");
     return !erro;
   }
@@ -131,13 +142,15 @@ export function WizardNovaCompeticao() {
         return;
       }
     }
-    if (!scoreRules) {
+    const erroPontuacao = pontuacao ? validarPontuacao(pontuacao) : null;
+    if (!scoreRules || !pontuacao || erroPontuacao) {
       setEtapa(2);
+      if (erroPontuacao) { setErroEtapa(erroPontuacao); return; }
       setErroEtapa("Carregue o preset de pontuação antes de criar a competição.");
       return;
     }
     try {
-      const resultado = await criar.mutateAsync(montarPayloadWizard(form, scoreRules));
+      const resultado = await criar.mutateAsync(montarPayloadWizard(form, scoreRules, { settingsPontuacao: montarSettingsPontuacao(pontuacao), regulamentoMd: textoRegulamento }));
       toast.success("Competição criada em rascunho");
       await navigate({ to: "/app/admin/competicao/$slug", params: { slug: resultado.slug } });
     } catch (erro) {
@@ -275,24 +288,11 @@ export function WizardNovaCompeticao() {
         )}
 
         {etapa === 2 && (
-          <div className="space-y-4">
-            <div className="flex gap-3 rounded-xl border border-border bg-muted/40 p-4">
-              <Info className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-              <div><h3 className="font-semibold">Preset da Copa 2026</h3><p className="mt-1 text-sm text-muted-foreground">Valores editáveis em breve — esta competição nasce com o preset da Copa 2026.</p></div>
-            </div>
-            {carregandoScore ? <Skeleton className="h-48 w-full" /> : erroScore ? (
-              <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm"><p>Não foi possível carregar a pontuação.</p><Button variant="outline" className="mt-3" onClick={() => recarregarScore()}>Tentar novamente</Button></div>
-            ) : (
-              <dl className="grid gap-3 sm:grid-cols-2">
-                {Object.entries(scoreRules ?? {}).map(([chave, valor]) => (
-                  <div key={chave} className="flex items-center justify-between gap-3 rounded-xl border border-border p-4">
-                    <dt className="text-sm text-muted-foreground">{ROTULOS_SCORE[chave] ?? chave.replaceAll("_", " ")}</dt>
-                    <dd className="font-display text-xl font-bold">{typeof valor === "object" ? JSON.stringify(valor) : String(valor)} <span className="text-xs font-normal text-muted-foreground">pts</span></dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-          </div>
+          carregandoScore || (!pontuacao && !erroScore) ? <Skeleton className="h-48 w-full" /> : erroScore || !pontuacao ? (
+            <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm"><p>Não foi possível carregar o preset da Copa 2026.</p><Button variant="outline" className="mt-3" onClick={() => recarregarScore()}>Tentar novamente</Button></div>
+          ) : (
+            <WizardPontuacao p={pontuacao} onChange={atualizarPontuacao} onRestaurar={() => { if (presetCopa) setPontuacao(presetPontuacao(presetCopa)); }} />
+          )
         )}
 
         {etapa === 3 && (
@@ -331,9 +331,30 @@ export function WizardNovaCompeticao() {
         )}
 
         {etapa === 4 && (
-          <div className="flex gap-4 rounded-xl border border-dashed border-border bg-muted/30 p-6">
-            <FileText className="h-6 w-6 shrink-0 text-primary" />
-            <div><h3 className="font-display text-lg font-bold">Regulamento em uma próxima etapa</h3><p className="mt-2 text-sm text-muted-foreground">O regulamento será redigido e congelado pelo console da competição.</p></div>
+          <div className="space-y-4">
+            <div className="flex gap-3 rounded-xl border border-border bg-muted/40 p-4 text-sm">
+              <Info className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+              <p>Opcional. Este é um rascunho — o congelamento do regulamento acontece depois, pelo console da competição.</p>
+            </div>
+            <Tabs defaultValue="editar">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <TabsList><TabsTrigger value="editar">Editar</TabsTrigger><TabsTrigger value="visualizar">Visualizar</TabsTrigger></TabsList>
+                <AlertDialog>
+                  <AlertDialogTrigger asChild><Button type="button" variant="outline" size="sm">Recarregar template</Button></AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader><AlertDialogTitle>Recarregar o template?</AlertDialogTitle><AlertDialogDescription>Suas edições no regulamento serão descartadas e o texto volta ao modelo com os valores atuais.</AlertDialogDescription></AlertDialogHeader>
+                    <AlertDialogFooter><AlertDialogCancel>Cancelar</AlertDialogCancel><AlertDialogAction onClick={() => setRegulamento(null)}>Recarregar</AlertDialogAction></AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+              </div>
+              <TabsContent value="editar">
+                <Textarea aria-label="Regulamento em markdown" className="min-h-[360px] font-mono text-xs" value={textoRegulamento} onChange={(event) => setRegulamento(event.target.value)} />
+              </TabsContent>
+              <TabsContent value="visualizar">
+                <div className="min-h-[360px] rounded-md border border-border p-4"><MarkdownView>{textoRegulamento}</MarkdownView></div>
+              </TabsContent>
+            </Tabs>
+            <p className="text-right text-xs text-muted-foreground">{textoRegulamento.length.toLocaleString("pt-BR")} caracteres{regulamento === null ? " · template automático" : " · editado"}</p>
           </div>
         )}
 
@@ -355,12 +376,16 @@ export function WizardNovaCompeticao() {
                 ["Taxa administrativa", form.taxaAdminTipo === "nenhuma" ? "Nenhuma" : `${form.taxaAdminValor}${form.taxaAdminTipo === "percentual" ? "%" : " (valor absoluto)"}`],
                 ["Limite por pereba", form.limiteQuotas || "Sem limite"],
               ]} />
-              <Resumo titulo="Pontuação" icon={Check} onEdit={() => irPara(2)} itens={Object.entries(scoreRules ?? {}).map(([chave, valor]) => [ROTULOS_SCORE[chave] ?? chave, `${typeof valor === "object" ? JSON.stringify(valor) : String(valor)} pts`])} />
+              <Resumo titulo="Pontuação" icon={Check} onEdit={() => irPara(2)} itens={pontuacao ? [
+                ...linhasCanonicas(pontuacao.score).map((l): [string, string] => [l.rotulo, `${l.pontos} pts`]),
+                ["Peso do jogo", `${pontuacao.pesoInicial} → ${pontuacao.pesoFinal}`],
+                ["Aposta Top 4", pontuacao.top4Ligado ? `Ligada · teto ${pontuacao.top4Teto} pts` : "Desligada"],
+              ] : []} />
               <Resumo titulo="Papéis" icon={Users} onEdit={() => irPara(3)} itens={form.permitePromotores ? [
                 ["Promotores", "Sim"], ["Incentivo", form.incentivoTipo.replaceAll("_", " ")], ["Valor por adesão", form.incentivoTipo === "quota_extra" ? "Registro de R$ 0" : brl(form.incentivoValor)],
                 ["Teto", form.semTeto ? "Sem teto" : brl(form.incentivoTeto)], ["Limite de convites", form.limiteConvites],
               ] : [["Promotores", "Não"]]} />
-              <Resumo titulo="Regulamento" icon={FileText} onEdit={() => irPara(4)} itens={[["Definição", "Será redigido e congelado pelo console"]]} />
+              <Resumo titulo="Regulamento" icon={FileText} onEdit={() => irPara(4)} itens={[["Regulamento", textoRegulamento.trim() ? `Rascunho incluído (${textoRegulamento.length.toLocaleString("pt-BR")} caracteres)` : "Não incluído"]]} />
             </div>
           </div>
         )}
@@ -397,5 +422,89 @@ function Resumo({ titulo, icon: Icon, itens, onEdit }: { titulo: string; icon: R
       <div className="mb-3 flex items-center gap-2"><Icon className="h-4 w-4 text-primary" /><h3 className="mr-auto font-display font-bold">{titulo}</h3><button type="button" onClick={onEdit} className="text-xs font-semibold text-primary hover:underline">Editar</button></div>
       <dl className="space-y-2">{itens.map(([termo, valor]) => <div key={termo} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-3 text-xs"><dt className="text-muted-foreground">{termo}</dt><dd className="break-words text-right font-medium">{valor}</dd></div>)}</dl>
     </article>
+  );
+}
+
+function NumeroInteiro({ id, label, value, min, onChange, help }: { id: string; label: string; value: number; min: number; onChange: (n: number) => void; help?: string }) {
+  return (
+    <WizardField id={id} label={label} help={help}>
+      <Input id={id} type="number" min={min} step="1" value={Number.isFinite(value) ? value : ""} onChange={(event) => onChange(event.target.value === "" ? Number.NaN : Number(event.target.value))} />
+    </WizardField>
+  );
+}
+
+const COMPONENTES_SCORE: { chave: keyof ScoreRulesWizard; rotulo: string; help: string }[] = [
+  { chave: "exato", rotulo: "Placar exato", help: "Total quando crava o placar" },
+  { chave: "resultado", rotulo: "Resultado (portão)", help: "Vencedor ou empate — sem ele, zero" },
+  { chave: "dif_gols", rotulo: "Bônus diferença de gols", help: "Somado ao resultado" },
+  { chave: "gols_time", rotulo: "Bônus gols de um time", help: "Somado ao resultado" },
+];
+
+function WizardPontuacao({ p, onChange, onRestaurar }: { p: PontuacaoWizard; onChange: (m: Partial<PontuacaoWizard>) => void; onRestaurar: () => void }) {
+  const linhas = linhasCanonicas({
+    exato: p.score.exato || 0, resultado: p.score.resultado || 0, dif_gols: p.score.dif_gols || 0, gols_time: p.score.gols_time || 0,
+  });
+  const janelas = montarTop4Windows(p);
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm text-muted-foreground">Começa com o preset da Copa 2026. Edite os componentes e confira a prévia.</p>
+        <Button type="button" variant="outline" size="sm" onClick={onRestaurar}>Restaurar preset da Copa 2026</Button>
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-2 gap-3">
+          {COMPONENTES_SCORE.map((c) => (
+            <NumeroInteiro key={c.chave} id={`wizard-score-${c.chave}`} label={c.rotulo} help={c.help} min={0} value={p.score[c.chave]} onChange={(n) => onChange({ score: { ...p.score, [c.chave]: n } })} />
+          ))}
+        </div>
+        <div className="rounded-xl border border-border bg-muted/30 p-4">
+          <h3 className="font-display font-bold">Prévia por jogo</h3>
+          <p className="mt-1 text-xs text-muted-foreground">Multiplicado pelo peso do jogo.</p>
+          <ul className="mt-3 space-y-2">
+            {linhas.map((l) => (
+              <li key={l.rotulo} className="flex items-center justify-between gap-3 text-sm"><span className="text-muted-foreground">{l.rotulo}</span><strong className="font-display">{l.pontos} pts</strong></li>
+            ))}
+          </ul>
+          <p className="mt-3 rounded-md bg-destructive/10 px-3 py-2 text-xs font-semibold text-destructive">{FRASE_PORTAO}</p>
+        </div>
+      </div>
+
+      <div className="rounded-xl border border-border p-4">
+        <h3 className="font-display font-bold">Peso progressivo</h3>
+        <div className="mt-3 grid grid-cols-2 gap-3 sm:max-w-sm">
+          <NumeroInteiro id="wizard-peso-inicial" label="Peso inicial" min={1} value={p.pesoInicial} onChange={(n) => onChange({ pesoInicial: n })} />
+          <NumeroInteiro id="wizard-peso-final" label="Peso final" min={1} value={p.pesoFinal} onChange={(n) => onChange({ pesoFinal: n })} />
+        </div>
+      </div>
+
+      <div className="rounded-xl border border-border p-4">
+        <div className="flex items-center justify-between gap-4">
+          <div><label htmlFor="wizard-top4" className="font-display font-bold">Aposta Top 4</label><p className="text-xs text-muted-foreground">Aposta nos 4 primeiros, com eficácia por janela.</p></div>
+          <Switch id="wizard-top4" checked={p.top4Ligado} onCheckedChange={(v) => onChange({ top4Ligado: v })} />
+        </div>
+        {p.top4Ligado && (
+          <div className="mt-4 space-y-3">
+            <div className="sm:max-w-[200px]"><NumeroInteiro id="wizard-top4-teto" label="Teto (pts)" min={1} value={p.top4Teto} onChange={(n) => onChange({ top4Teto: n })} /></div>
+            <table className="w-full text-sm">
+              <thead><tr className="text-left text-xs text-muted-foreground"><th className="py-1 font-semibold">Janela</th><th className="py-1 font-semibold">Eficácia</th><th className="py-1 text-right font-semibold">Máx.</th></tr></thead>
+              <tbody>
+                {p.top4Janelas.map((j, i) => (
+                  <tr key={j.fase} className="border-t border-border">
+                    <td className="py-2 pr-2">{j.label}</td>
+                    <td className="py-2 pr-2">
+                      {j.bloqueada ? <span className="text-xs text-muted-foreground">Travado</span> : (
+                        <div className="flex items-center gap-1"><Input aria-label={`Eficácia ${j.label}`} className="h-8 w-20" type="number" min="0" max="100" step="1" value={Number.isFinite(j.eficacia) ? j.eficacia : ""} onChange={(event) => onChange({ top4Janelas: p.top4Janelas.map((x, k) => k === i ? { ...x, eficacia: event.target.value === "" ? Number.NaN : Number(event.target.value) } : x) })} /><span className="text-xs">%</span></div>
+                      )}
+                    </td>
+                    <td className="py-2 text-right font-medium">{j.bloqueada ? "—" : `${(janelas[i]?.max_pontos ?? 0).toLocaleString("pt-BR")} pts`}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </div>
   );
 }

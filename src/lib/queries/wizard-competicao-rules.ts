@@ -125,7 +125,11 @@ function adicionarSePreenchido(destino: Record<string, unknown>, chave: string, 
   if (valor.trim()) destino[chave] = numero ? Number(valor) : valor;
 }
 
-export function montarPayloadWizard(form: WizardCompeticaoForm, scoreRules: Record<string, unknown>) {
+export function montarPayloadWizard(
+  form: WizardCompeticaoForm,
+  scoreRules: Record<string, unknown>,
+  extras: { settingsPontuacao?: Record<string, unknown>; regulamentoMd?: string } = {},
+) {
   const competicao: Record<string, unknown> = {
     nome: form.nome.trim(),
     nome_curto: form.nomeCurto.trim(),
@@ -141,11 +145,13 @@ export function montarPayloadWizard(form: WizardCompeticaoForm, scoreRules: Reco
   adicionarSePreenchido(competicao, "fim", form.fim);
   adicionarSePreenchido(competicao, "quorum_quotas", form.quorumQuotas, true);
   adicionarSePreenchido(competicao, "limite_quotas_pereba", form.limiteQuotas, true);
+  if (extras.regulamentoMd?.trim()) competicao.regulamento_md = extras.regulamentoMd;
 
   const settings: Record<string, unknown> = {
     score_rules: scoreRules,
     permite_promotor: form.permitePromotores,
     teaser_no_lobby: form.teaserNoLobby,
+    ...(extras.settingsPontuacao ?? {}),
   };
   if (form.permitePromotores) {
     settings.promotor_incentivo = {
