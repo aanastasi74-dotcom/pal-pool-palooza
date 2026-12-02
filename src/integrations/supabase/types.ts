@@ -25,6 +25,7 @@ export type Database = {
           id: string
           payload: Json | null
         }
+        ComputedFields: never
         Insert: {
           acao: string
           ator_id?: string | null
@@ -74,6 +75,7 @@ export type Database = {
           tokens_output: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           competicao_id?: string
           created_at?: string
@@ -139,6 +141,7 @@ export type Database = {
           tipo: string
           valor: number
         }
+        ComputedFields: never
         Insert: {
           categoria: string
           competicao_id: string
@@ -181,15 +184,16 @@ export type Database = {
       competicao_papeis: {
         Row: {
           competicao_id: string
-          config: Json
+          config: NonNullable<Json>
           criado_em: string
           criado_por: string | null
           papel: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           competicao_id: string
-          config?: Json
+          config?: NonNullable<Json>
           criado_em?: string
           criado_por?: string | null
           papel: string
@@ -197,7 +201,7 @@ export type Database = {
         }
         Update: {
           competicao_id?: string
-          config?: Json
+          config?: NonNullable<Json>
           criado_em?: string
           criado_por?: string | null
           papel?: string
@@ -232,19 +236,20 @@ export type Database = {
           competicao_id: string
           key: string
           updated_at: string
-          value: Json
+          value: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           competicao_id: string
           key: string
           updated_at?: string
-          value: Json
+          value: NonNullable<Json>
         }
         Update: {
           competicao_id?: string
           key?: string
           updated_at?: string
-          value?: Json
+          value?: NonNullable<Json>
         }
         Relationships: [
           {
@@ -281,6 +286,7 @@ export type Database = {
           taxa_admin_valor: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           api_league_id?: number | null
           api_provider?: string | null
@@ -350,6 +356,7 @@ export type Database = {
           quotas_min: number
           rotulo_faixa: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           devolucao_pos_ate?: number | null
@@ -397,6 +404,7 @@ export type Database = {
           posicao: number
           team_id: string
         }
+        ComputedFields: never
         Insert: {
           atualizado_em?: string
           created_at?: string
@@ -426,21 +434,22 @@ export type Database = {
       formatos: {
         Row: {
           codigo: string
-          config: Json
+          config: NonNullable<Json>
           criado_em: string
           disponivel: boolean
           nome: string
         }
+        ComputedFields: never
         Insert: {
           codigo: string
-          config?: Json
+          config?: NonNullable<Json>
           criado_em?: string
           disponivel?: boolean
           nome: string
         }
         Update: {
           codigo?: string
-          config?: Json
+          config?: NonNullable<Json>
           criado_em?: string
           disponivel?: boolean
           nome?: string
@@ -459,6 +468,7 @@ export type Database = {
           tokens_input: number | null
           tokens_output: number | null
         }
+        ComputedFields: never
         Insert: {
           competicao_id: string
           created_at?: string
@@ -503,6 +513,7 @@ export type Database = {
           total_quotas_ativas: number
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           competicao_id: string
           criado_em?: string
@@ -560,6 +571,7 @@ export type Database = {
           status: string
           user_id_indicado: string | null
         }
+        ComputedFields: never
         Insert: {
           competicao_id: string
           convertido_em?: string | null
@@ -617,6 +629,7 @@ export type Database = {
           token: string
           usado_em: string | null
         }
+        ComputedFields: never
         Insert: {
           criado_por?: string | null
           email: string
@@ -661,6 +674,7 @@ export type Database = {
           status: string | null
           tipo: string
         }
+        ComputedFields: never
         Insert: {
           data_referencia: string
           enviado_em?: string | null
@@ -703,6 +717,7 @@ export type Database = {
           user_id: string
           valor_esperado: number
         }
+        ComputedFields: never
         Insert: {
           competicao_id: string
           comprovante_url?: string | null
@@ -748,6 +763,7 @@ export type Database = {
           quotas: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           atualizado_em?: string
           competicao_id: string
@@ -821,6 +837,7 @@ export type Database = {
           travado_em: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           alocacao_admin_override?: boolean
           alocacao_provisoria?: boolean
@@ -945,6 +962,7 @@ export type Database = {
           user_id: string
           valor: number
         }
+        ComputedFields: never
         Insert: {
           aprovado_em?: string | null
           aprovado_por?: string | null
@@ -1018,6 +1036,7 @@ export type Database = {
           descricao: string | null
           profile_id: string
         }
+        ComputedFields: never
         Insert: {
           atualizado_em?: string
           atualizado_por?: string | null
@@ -1058,6 +1077,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           concluida_em?: string | null
           id?: string
@@ -1100,6 +1120,7 @@ export type Database = {
           texto: string
           tipo: string
         }
+        ComputedFields: never
         Insert: {
           descricao?: string | null
           id?: string
@@ -1139,16 +1160,17 @@ export type Database = {
           pergunta_id: string
           pesquisa_id: string
           respondido_em: string
-          resposta: Json
+          resposta: NonNullable<Json>
           resposta_texto_outros: string | null
         }
+        ComputedFields: never
         Insert: {
           id?: string
           participacao_id: string
           pergunta_id: string
           pesquisa_id: string
           respondido_em?: string
-          resposta: Json
+          resposta: NonNullable<Json>
           resposta_texto_outros?: string | null
         }
         Update: {
@@ -1157,7 +1179,7 @@ export type Database = {
           pergunta_id?: string
           pesquisa_id?: string
           respondido_em?: string
-          resposta?: Json
+          resposta?: NonNullable<Json>
           resposta_texto_outros?: string | null
         }
         Relationships: [
@@ -1197,6 +1219,7 @@ export type Database = {
           slug: string
           titulo: string
         }
+        ComputedFields: never
         Insert: {
           abre_em?: string
           ativa?: boolean
@@ -1244,6 +1267,7 @@ export type Database = {
           submetido_em: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           competicao_id: string
           created_at?: string | null
@@ -1310,6 +1334,7 @@ export type Database = {
           valor_bruto: number
           valor_total: number
         }
+        ComputedFields: never
         Insert: {
           apelido: string
           categoria: string
@@ -1381,6 +1406,7 @@ export type Database = {
           sigla: string | null
           ultimo_acesso: string | null
         }
+        ComputedFields: never
         Insert: {
           aceitou_regras_em?: string | null
           apelido: string
@@ -1442,6 +1468,7 @@ export type Database = {
           top4_potencial_inicial: number | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           apelido?: string | null
           competicao_id: string
@@ -1519,6 +1546,7 @@ export type Database = {
           vs_1k: string
           vs_1l: string
         }
+        ComputedFields: never
         Insert: {
           grupos_qualificados?: string[] | null
           id: number
@@ -1557,6 +1585,7 @@ export type Database = {
           quota_id: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           apelido: string
           competicao_id: string
@@ -1608,6 +1637,7 @@ export type Database = {
           url: string | null
           user_agent: string | null
         }
+        ComputedFields: never
         Insert: {
           autor_id?: string | null
           autor_nome?: string | null
@@ -1645,19 +1675,20 @@ export type Database = {
           key: string
           updated_at: string | null
           updated_by: string | null
-          value: Json
+          value: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           key: string
           updated_at?: string | null
           updated_by?: string | null
-          value: Json
+          value: NonNullable<Json>
         }
         Update: {
           key?: string
           updated_at?: string | null
           updated_by?: string | null
-          value?: Json
+          value?: NonNullable<Json>
         }
         Relationships: [
           {
@@ -1678,6 +1709,7 @@ export type Database = {
           nome: string
           pais: string
         }
+        ComputedFields: never
         Insert: {
           cidade: string
           created_at?: string | null
@@ -1709,6 +1741,7 @@ export type Database = {
           modo: string
           season: string | null
         }
+        ComputedFields: never
         Insert: {
           chamadas_api?: number | null
           detalhe?: Json | null
@@ -1746,6 +1779,7 @@ export type Database = {
           id: string
           nome_pt: string
         }
+        ComputedFields: never
         Insert: {
           bandeira_emoji: string
           bracket_position: string
@@ -1782,6 +1816,7 @@ export type Database = {
           posicao_4: string | null
           quota_id: string
         }
+        ComputedFields: never
         Insert: {
           alterado_em?: string | null
           competicao_id: string
@@ -1834,6 +1869,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           atualizado_em?: string
           competicao_id: string
@@ -1886,6 +1922,7 @@ export type Database = {
           threshold_amarelo: number | null
           threshold_vermelho: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_emails_enviados_mes: {
@@ -1896,6 +1933,7 @@ export type Database = {
           rejeicoes: number | null
           total_estimado: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       vw_perebas_count: {
@@ -1904,6 +1942,7 @@ export type Database = {
           signups: number | null
           total: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
     }
@@ -1931,10 +1970,10 @@ export type Database = {
             }
             Returns: undefined
           }
-      aceitar_regras: { Args: never; Returns: string }
+      aceitar_regras: { Args: Record<PropertyKey, never>; Returns: string }
       admin_clear_r32_override: { Args: { p_match_id: string }; Returns: Json }
       admin_list_usuarios: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           aceitou_regras_em: string
           apelido: string
@@ -1986,13 +2025,16 @@ export type Database = {
         Args: { p_role: string; p_user_id: string }
         Returns: undefined
       }
-      alertar_capacidade: { Args: never; Returns: Json }
+      alertar_capacidade: { Args: Record<PropertyKey, never>; Returns: Json }
       aprovar_lote: {
         Args: { p_aprovar_n?: number; p_lote_id: string }
         Returns: Json
       }
       apurar_incentivos: { Args: { p_slug: string }; Returns: Json }
-      arquivamento_copa_ativo: { Args: never; Returns: boolean }
+      arquivamento_copa_ativo: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       ativar_quota_manual: {
         Args: { p_motivo: string; p_quota_id: string }
         Returns: Json
@@ -2002,14 +2044,23 @@ export type Database = {
         Args: { p_motivo: string; p_slug: string }
         Returns: Json
       }
-      champions_interesse_total: { Args: never; Returns: Json }
-      champions_interesse_total_publico: { Args: never; Returns: Json }
+      champions_interesse_total: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      champions_interesse_total_publico: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       check_apelido_disponivel: {
         Args: { p_apelido: string }
         Returns: boolean
       }
-      check_capacidade: { Args: never; Returns: Json }
-      cleanup_quotas_incompletas: { Args: never; Returns: number }
+      check_capacidade: { Args: Record<PropertyKey, never>; Returns: Json }
+      cleanup_quotas_incompletas: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       competicao_por_slug: {
         Args: { p_slug: string }
         Returns: {
@@ -2044,12 +2095,15 @@ export type Database = {
         }
       }
       compute_default_sigla: { Args: { p_nome: string }; Returns: string }
-      congelar_ranking_oficial: { Args: never; Returns: Json }
+      congelar_ranking_oficial: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       consume_invite: { Args: { p_token: string }; Returns: boolean }
       criar_competicao: { Args: { p_payload: Json }; Returns: Json }
-      demo_copa2026: { Args: never; Returns: Json }
+      demo_copa2026: { Args: Record<PropertyKey, never>; Returns: Json }
       derivar_periodo: { Args: { p_minuto: string }; Returns: string }
-      destaques_landing: { Args: never; Returns: Json }
+      destaques_landing: { Args: Record<PropertyKey, never>; Returns: Json }
       devolucoes_pendentes: { Args: { p_slug: string }; Returns: Json }
       encerrar_lote_por_decisao: {
         Args: { p_lote_id: string; p_motivo: string }
@@ -2063,9 +2117,15 @@ export type Database = {
         Args: { p_comprovante_url: string; p_lote_id: string }
         Returns: Json
       }
-      fase_atual_copa: { Args: never; Returns: string }
-      get_arrecadacao_atual: { Args: never; Returns: number }
-      get_arrecadacao_potencial: { Args: never; Returns: number }
+      fase_atual_copa: { Args: Record<PropertyKey, never>; Returns: string }
+      get_arrecadacao_atual: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      get_arrecadacao_potencial: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       get_classificacao_grupo: {
         Args: { p_grupo: string }
         Returns: {
@@ -2089,7 +2149,7 @@ export type Database = {
         }[]
       }
       get_classificacao_terceiros: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           bandeira_emoji: string
           classificado_r32: boolean
@@ -2189,7 +2249,7 @@ export type Database = {
           recebe_lembretes_email: boolean
         }[]
       }
-      get_peso_top4_atual: { Args: never; Returns: number }
+      get_peso_top4_atual: { Args: Record<PropertyKey, never>; Returns: number }
       get_profile_public: {
         Args: { p_user_id: string }
         Returns: {
@@ -2201,7 +2261,7 @@ export type Database = {
         }[]
       }
       get_ranking_detalhado: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           apelido: string
           aproveitamento_pct: number
@@ -2260,7 +2320,7 @@ export type Database = {
         }[]
       }
       get_ranking_geral: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           apelido: string
           cor: string
@@ -2284,9 +2344,9 @@ export type Database = {
         Args: { p_jogos: Json; p_slug: string; p_substituir?: boolean }
         Returns: Json
       }
-      is_admin: { Args: never; Returns: boolean }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_admin_competicao: { Args: { p_slug: string }; Returns: boolean }
-      is_dono: { Args: never; Returns: boolean }
+      is_dono: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_promotor: { Args: { p_slug: string }; Returns: boolean }
       lancar_incentivo_promotor: {
         Args: {
@@ -2297,8 +2357,11 @@ export type Database = {
         }
         Returns: Json
       }
-      limite_perebas_hard: { Args: never; Returns: number }
-      limite_quotas_global_hard: { Args: never; Returns: number }
+      limite_perebas_hard: { Args: Record<PropertyKey, never>; Returns: number }
+      limite_quotas_global_hard: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       limite_quotas_pereba:
         | { Args: { p_user_id: string }; Returns: number }
         | {
@@ -2306,7 +2369,10 @@ export type Database = {
             Returns: number
           }
       manifestacao_total: { Args: { p_slug: string }; Returns: Json }
-      marcar_email_regras_enviado: { Args: never; Returns: string }
+      marcar_email_regras_enviado: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       nomear_promotor: {
         Args: { p_slug: string; p_user_id: string }
         Returns: Json
@@ -2314,8 +2380,8 @@ export type Database = {
       pode_comprar_quota:
         | { Args: { p_user_id: string }; Returns: Json }
         | { Args: { p_quantidade?: number; p_user_id: string }; Returns: Json }
-      pode_criar_quota: { Args: never; Returns: boolean }
-      pode_emitir_convite: { Args: never; Returns: Json }
+      pode_criar_quota: { Args: Record<PropertyKey, never>; Returns: boolean }
+      pode_emitir_convite: { Args: Record<PropertyKey, never>; Returns: Json }
       promote_to_admin: { Args: { p_email: string }; Returns: string }
       promotor_criar_indicacao: {
         Args: { p_email: string; p_slug: string }
@@ -2329,7 +2395,10 @@ export type Database = {
             Args: { p_competicao_id: string; p_user_id: string }
             Returns: number
           }
-      recompute_peso_jogos: { Args: never; Returns: undefined }
+      recompute_peso_jogos: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       registrar_devolucao: {
         Args: {
           p_descricao?: string
@@ -2355,7 +2424,10 @@ export type Database = {
         Args: { p_key: string; p_slug: string }
         Returns: Json
       }
-      snapshot_ranking_diario: { Args: never; Returns: Json }
+      snapshot_ranking_diario: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       vencedor_real: { Args: { p_match_id: string }; Returns: string }
       wrapped_do_pereba: { Args: { p_user_id?: string }; Returns: Json }
     }
