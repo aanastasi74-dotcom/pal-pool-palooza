@@ -21,10 +21,19 @@ export function useFormatosWizard() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("formatos")
-        .select("codigo, nome, disponivel")
+        .select("codigo, nome, disponivel, config")
         .order("nome");
       if (error) throw error;
-      return data ?? [];
+      return (data ?? []).map((formato) => {
+        const config = typeof formato.config === "object" && formato.config !== null && !Array.isArray(formato.config)
+          ? formato.config as Record<string, Json>
+          : {};
+        const lista = (valor: Json | undefined) => Array.isArray(valor) ? valor.filter((item): item is string => typeof item === "string") : [];
+        return {
+          ...formato,
+          config: { fases: lista(config.fases), fases_opcionais: lista(config.fases_opcionais) },
+        };
+      });
     },
   });
 }

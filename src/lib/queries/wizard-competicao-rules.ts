@@ -2,7 +2,48 @@ export type FormatoWizard = {
   codigo: string;
   nome: string;
   disponivel: boolean;
+  config: {
+    fases: string[];
+    fases_opcionais: string[];
+  };
 };
+
+export const ROTULOS_FASES: Record<string, string> = {
+  grupos: "Grupos",
+  round_of_64: "Round of 64",
+  round_of_32: "Round of 32",
+  oitavas: "Oitavas",
+  quartas: "Quartas",
+  semi: "Semi",
+  terceiro_lugar: "Decisão de 3º lugar",
+  final: "Final",
+};
+
+export function rotuloFase(fase: string) {
+  return ROTULOS_FASES[fase] ?? fase.replaceAll("_", " ");
+}
+
+export function fasesObrigatorias(formato: FormatoWizard | undefined) {
+  if (!formato) return [];
+  return formato.config.fases.filter((fase) => !formato.config.fases_opcionais.includes(fase));
+}
+
+/** Obrigatórias sempre entram; opcionais e ordem seguem exclusivamente o catálogo. */
+export function montarFasesCompeticao(formato: FormatoWizard | undefined, escolhidas: string[]) {
+  if (!formato) return [];
+  const obrigatorias = fasesObrigatorias(formato);
+  return formato.config.fases.filter((fase) => obrigatorias.includes(fase) || escolhidas.includes(fase));
+}
+
+export function resumoChaveamento(fases: string[]) {
+  const principal = fases.filter((fase) => fase !== "terceiro_lugar").map(rotuloFase).join(" → ");
+  return `${principal}${fases.includes("terceiro_lugar") ? " (+ decisão de 3º lugar)" : ""}`;
+}
+
+export function faseTravaPadrao(fases: string[]) {
+  if (fases.includes("oitavas")) return "oitavas";
+  return fases.find((fase) => fase !== "grupos" && fase !== "terceiro_lugar") ?? fases.find((fase) => fase !== "terceiro_lugar") ?? "";
+}
 
 export type IncentivoTipoWizard = "desconto_quota" | "quota_extra" | "comissao";
 
@@ -11,6 +52,7 @@ export type WizardCompeticaoForm = {
   nomeCurto: string;
   slug: string;
   formato: string;
+  fases: string[];
   pesquisaPrazo: string;
   inscricoesAte: string;
   inicio: string;
@@ -34,6 +76,7 @@ export const wizardFormInicial: WizardCompeticaoForm = {
   nomeCurto: "",
   slug: "",
   formato: "",
+  fases: [],
   pesquisaPrazo: "",
   inscricoesAte: "",
   inicio: "",
@@ -96,6 +139,14 @@ export function validarEtapaWizard(
     if (!numeroOpcionalValido(form.quorumQuotas, true)) return "O quórum deve ser um número inteiro maior que zero.";
   }
   if (etapa === 1) {
+    const formato = formatos.find((item) => item.codigo === form.formato);
+    if (!formato) return "Selecione um formato antes de configurar as fases.";
+    const esperadas = montarFasesCompeticao(formato, form.fases);
+    if (form.fases.length !== esperadas.length || form.fases.some((fase, indice) => fase !== esperadas[indice])) {
+      return "Revise as fases da competição.";
+    }
+  }
+  if (etapa === 2) {
     const preco = Number(form.precoQuota);
     if (!form.precoQuota.trim() || !Number.isFinite(preco) || preco <= 0) return "Informe um preço de quota maior que zero.";
     if (form.taxaAdminTipo !== "nenhuma") {
@@ -105,10 +156,10 @@ export function validarEtapaWizard(
     }
     if (!numeroOpcionalValido(form.limiteQuotas, true)) return "O limite de quotas deve ser um número inteiro maior que zero.";
   }
-  if (etapa === 2 && (!scoreRules || Object.keys(scoreRules).length === 0)) {
+  if (etapa === 3 && (!scoreRules || Object.keys(scoreRules).length === 0)) {
     return "Não foi possível carregar o preset de pontuação da Copa 2026. Tente novamente.";
   }
-  if (etapa === 3 && form.permitePromotores) {
+  if (etapa === 4 && form.permitePromotores) {
     const valor = Number(form.incentivoValor);
     if (!form.incentivoValor.trim() || !Number.isFinite(valor) || valor < 0) return "Informe um valor de incentivo válido.";
     if (!form.semTeto) {
@@ -151,6 +202,7 @@ export function montarPayloadWizard(
     score_rules: scoreRules,
     permite_promotor: form.permitePromotores,
     teaser_no_lobby: form.teaserNoLobby,
+    fases: [...form.fases],
     ...(extras.settingsPontuacao ?? {}),
   };
   if (form.permitePromotores) {

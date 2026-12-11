@@ -12,7 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { MarkdownView } from "@/components/markdown-view";
-import { FRASE_PORTAO, gerarTemplateRegulamento, linhasCanonicas, montarSettingsPontuacao, montarTop4Windows, presetPontuacao, validarPontuacao, type PontuacaoWizard, type ScoreRulesWizard } from "@/lib/queries/wizard-pontuacao-rules";
+import { derivarTop4Janelas, FRASE_PORTAO, gerarTemplateRegulamento, linhasCanonicas, montarSettingsPontuacao, montarTop4Windows, presetPontuacao, validarPontuacao, type PontuacaoWizard, type ScoreRulesWizard } from "@/lib/queries/wizard-pontuacao-rules";
 import { slugCompeticaoJaExiste, useCriarCompeticaoWizard, useFormatosWizard, usePresetPontuacaoCopa, WizardCompeticaoError } from "@/lib/queries/wizard-competicao";
 import {
   gerarSlug,
@@ -20,19 +20,25 @@ import {
   validarEtapaWizard,
   wizardFormInicial,
   erroSlug,
+  faseTravaPadrao,
+  fasesObrigatorias,
+  montarFasesCompeticao,
+  resumoChaveamento,
+  rotuloFase,
   AJUDA_INCENTIVO,
   type IncentivoTipoWizard,
   type WizardCompeticaoForm,
 } from "@/lib/queries/wizard-competicao-rules";
 
-const ETAPAS = ["Identidade", "Financeiro", "Pontuação", "Papéis", "Regulamento", "Revisão"];
+const ETAPAS = ["Identidade", "Fases", "Financeiro", "Pontuação", "Papéis", "Regulamento", "Revisão"];
+const ETAPA = { identidade: 0, fases: 1, financeiro: 2, pontuacao: 3, papeis: 4, regulamento: 5, revisao: 6 } as const;
 const ERROS_RPC: Record<string, { mensagem: string; etapa: number }> = {
   slug_invalido: { mensagem: "Use apenas letras minúsculas, números e sublinhado (_) no identificador.", etapa: 0 },
   slug_ja_existe: { mensagem: "Já existe uma competição com esse identificador.", etapa: 0 },
   formato_indisponivel: { mensagem: "Esse formato não está disponível. Escolha outro formato.", etapa: 0 },
   nome_obrigatorio: { mensagem: "Preencha o nome e o nome curto da competição.", etapa: 0 },
-  preco_invalido: { mensagem: "O preço da quota deve ser maior que zero.", etapa: 1 },
-  sem_permissao: { mensagem: "Sua conta não tem permissão para criar competições.", etapa: 5 },
+  preco_invalido: { mensagem: "O preço da quota deve ser maior que zero.", etapa: ETAPA.financeiro },
+  sem_permissao: { mensagem: "Sua conta não tem permissão para criar competições.", etapa: ETAPA.revisao },
 };
 const MENSAGEM_SLUG_DUPLICADO = "Já existe uma competição com esse identificador";
 
@@ -69,11 +75,43 @@ export function WizardNovaCompeticao() {
     if (presetCopa && !pontuacao) setPontuacao(presetPontuacao(presetCopa));
   }, [presetCopa, pontuacao]);
   const scoreRules = pontuacao ? (pontuacao.score as unknown as Record<string, unknown>) : undefined;
-  const templateAtual = pontuacao ? gerarTemplateRegulamento({ nome: form.nome, pontuacao, precoQuota: form.precoQuota, limiteQuotas: form.limiteQuotas }) : "";
+  const templateAtual = pontuacao ? gerarTemplateRegulamento({ nome: form.nome, pontuacao, precoQuota: form.precoQuota, limiteQuotas: form.limiteQuotas, fases: form.fases }) : "";
   const textoRegulamento = regulamento ?? templateAtual;
+
+  const formatoSelecionado = formatos.find((formato) => formato.codigo === form.formato);
+  const assinaturaFases = form.fases.join("|");
+  useEffect(() => {
+    if (!assinaturaFases) return;
+    setPontuacao((atual) => {
+      if (!atual) return atual;
+      const trava = form.fases.includes(atual.top4Trava) && atual.top4Trava !== "terceiro_lugar" ? atual.top4Trava : faseTravaPadrao(form.fases);
+      const janelas = derivarTop4Janelas(form.fases, trava, atual.top4Janelas);
+      if (atual.top4Trava === trava && JSON.stringify(atual.top4Janelas) === JSON.stringify(janelas)) return atual;
+      return { ...atual, top4Trava: trava, top4Janelas: janelas };
+    });
+  }, [assinaturaFases, presetCopa, pontuacao === null]);
 
   function atualizarPontuacao(mudanca: Partial<PontuacaoWizard>) {
     setPontuacao((atual) => (atual ? { ...atual, ...mudanca } : atual));
+    setErroEtapa("");
+  }
+
+  function atualizarFormato(codigo: string) {
+    const formato = formatos.find((item) => item.codigo === codigo);
+    setForm((atual) => ({ ...atual, formato: codigo, fases: fasesObrigatorias(formato) }));
+    setErroEtapa("");
+  }
+
+  function alternarFase(fase: string, marcada: boolean) {
+    setForm((atual) => ({
+      ...atual,
+      fases: montarFasesCompeticao(formatoSelecionado, marcada ? [...atual.fases, fase] : atual.fases.filter((item) => item !== fase)),
+    }));
+    setErroEtapa("");
+  }
+
+  function atualizarTrava(top4Trava: string) {
+    setPontuacao((atual) => atual ? { ...atual, top4Trava, top4Janelas: derivarTop4Janelas(form.fases, top4Trava, atual.top4Janelas) } : atual);
     setErroEtapa("");
   }
   const criar = useCriarCompeticaoWizard();
@@ -91,7 +129,7 @@ export function WizardNovaCompeticao() {
   }
 
   function validar(etapaAlvo = etapa) {
-    const erro = validarEtapaWizard(etapaAlvo, form, formatos, scoreRules) ?? (etapaAlvo === 2 && pontuacao ? validarPontuacao(pontuacao) : null);
+    const erro = validarEtapaWizard(etapaAlvo, form, formatos, scoreRules) ?? (etapaAlvo === ETAPA.pontuacao && pontuacao ? validarPontuacao(pontuacao) : null);
     setErroEtapa(erro ?? "");
     return !erro;
   }
@@ -133,8 +171,8 @@ export function WizardNovaCompeticao() {
   }
 
   async function criarCompeticao() {
-    for (let indice = 0; indice <= 4; indice += 1) {
-      if (indice === 2 || indice === 4) continue;
+    for (let indice = 0; indice <= ETAPA.regulamento; indice += 1) {
+      if (indice === ETAPA.pontuacao || indice === ETAPA.regulamento) continue;
       const erro = validarEtapaWizard(indice, form, formatos, scoreRules);
       if (erro) {
         setEtapa(indice);
@@ -144,7 +182,7 @@ export function WizardNovaCompeticao() {
     }
     const erroPontuacao = pontuacao ? validarPontuacao(pontuacao) : null;
     if (!scoreRules || !pontuacao || erroPontuacao) {
-      setEtapa(2);
+      setEtapa(ETAPA.pontuacao);
       if (erroPontuacao) { setErroEtapa(erroPontuacao); return; }
       setErroEtapa("Carregue o preset de pontuação antes de criar a competição.");
       return;
@@ -170,7 +208,7 @@ export function WizardNovaCompeticao() {
     <div className="mx-auto max-w-4xl space-y-6">
       <div>
         <h1 className="font-display text-3xl font-extrabold">Nova competição</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Configure a identidade, o financeiro e os papéis em seis etapas.</p>
+        <p className="mt-1 text-sm text-muted-foreground">Configure a identidade, as fases, o financeiro e os papéis em sete etapas.</p>
       </div>
 
       <nav aria-label="Etapas da nova competição" className="overflow-x-auto pb-2">
@@ -197,7 +235,7 @@ export function WizardNovaCompeticao() {
 
       <section className="rounded-2xl border border-border bg-card p-4 shadow-card sm:p-6" aria-labelledby="wizard-etapa-titulo">
         <div className="mb-6">
-          <p className="text-xs font-bold uppercase tracking-widest text-primary">Etapa {etapa + 1} de 6</p>
+          <p className="text-xs font-bold uppercase tracking-widest text-primary">Etapa {etapa + 1} de 7</p>
           <h2 id="wizard-etapa-titulo" className="mt-1 font-display text-2xl font-bold">{ETAPAS[etapa]}</h2>
         </div>
 
@@ -232,7 +270,7 @@ export function WizardNovaCompeticao() {
             </div>
             <WizardField id="wizard-formato" label="Formato" required>
               {carregandoFormatos ? <Skeleton className="h-9 w-full" /> : (
-                <Select value={form.formato} onValueChange={(valor) => atualizar("formato", valor)}>
+                <Select value={form.formato} onValueChange={atualizarFormato}>
                   <SelectTrigger id="wizard-formato"><SelectValue placeholder="Selecione um formato" /></SelectTrigger>
                   <SelectContent>
                     {formatos.map((formato) => (
@@ -263,7 +301,39 @@ export function WizardNovaCompeticao() {
           </div>
         )}
 
-        {etapa === 1 && (
+        {etapa === ETAPA.fases && (
+          <div className="space-y-5">
+            {!formatoSelecionado ? (
+              <p className="text-sm text-muted-foreground">Selecione um formato na etapa anterior.</p>
+            ) : (
+              <>
+                <div className="space-y-3">
+                  {formatoSelecionado.config.fases.map((fase) => {
+                    const opcional = formatoSelecionado.config.fases_opcionais.includes(fase);
+                    return (
+                      <label key={fase} className="flex items-center gap-3 rounded-xl border border-border p-3 text-sm">
+                        <Checkbox
+                          checked={!opcional || form.fases.includes(fase)}
+                          disabled={!opcional}
+                          onCheckedChange={(valor) => alternarFase(fase, valor === true)}
+                          aria-label={`Fase ${rotuloFase(fase)}`}
+                        />
+                        <span className="font-medium">{rotuloFase(fase)}</span>
+                        <span className="ml-auto text-xs text-muted-foreground">{opcional ? "opcional" : "sempre tem"}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+                <div className="rounded-xl border border-border bg-muted/30 p-4">
+                  <h3 className="font-display font-bold">Prévia do chaveamento</h3>
+                  <p className="mt-2 break-words text-sm text-muted-foreground">{resumoChaveamento(form.fases)}</p>
+                </div>
+              </>
+            )}
+          </div>
+        )}
+
+        {etapa === ETAPA.financeiro && (
           <div className="grid gap-4 sm:grid-cols-2">
             <WizardField id="wizard-preco" label="Preço da quota" required>
               <div className="relative"><span className="absolute left-3 top-2 text-sm text-muted-foreground">R$</span><Input id="wizard-preco" className="pl-10" type="number" min="0.01" step="0.01" value={form.precoQuota} onChange={(event) => atualizar("precoQuota", event.target.value)} placeholder="50,00" autoFocus /></div>
@@ -287,15 +357,26 @@ export function WizardNovaCompeticao() {
           </div>
         )}
 
-        {etapa === 2 && (
+        {etapa === ETAPA.pontuacao && (
           carregandoScore || (!pontuacao && !erroScore) ? <Skeleton className="h-48 w-full" /> : erroScore || !pontuacao ? (
             <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm"><p>Não foi possível carregar o preset da Copa 2026.</p><Button variant="outline" className="mt-3" onClick={() => recarregarScore()}>Tentar novamente</Button></div>
           ) : (
-            <WizardPontuacao p={pontuacao} onChange={atualizarPontuacao} onRestaurar={() => { if (presetCopa) setPontuacao(presetPontuacao(presetCopa)); }} />
+            <WizardPontuacao
+              p={pontuacao}
+              fases={form.fases}
+              onChange={atualizarPontuacao}
+              onTravaChange={atualizarTrava}
+              onRestaurar={() => {
+                if (!presetCopa) return;
+                const preset = presetPontuacao(presetCopa);
+                const trava = faseTravaPadrao(form.fases);
+                setPontuacao({ ...preset, top4Trava: trava, top4Janelas: derivarTop4Janelas(form.fases, trava) });
+              }}
+            />
           )
         )}
 
-        {etapa === 3 && (
+        {etapa === ETAPA.papeis && (
           <div className="space-y-5">
             <div className="flex items-center justify-between gap-4 rounded-xl border border-border p-4">
               <div><label htmlFor="wizard-promotores" className="font-semibold">Competição terá promotores?</label><p className="mt-1 text-sm text-muted-foreground">Promotores podem convidar perebas e receber incentivos.</p></div>
@@ -330,7 +411,7 @@ export function WizardNovaCompeticao() {
           </div>
         )}
 
-        {etapa === 4 && (
+        {etapa === ETAPA.regulamento && (
           <div className="space-y-4">
             <div className="flex gap-3 rounded-xl border border-border bg-muted/40 p-4 text-sm">
               <Info className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
@@ -358,7 +439,7 @@ export function WizardNovaCompeticao() {
           </div>
         )}
 
-        {etapa === 5 && (
+        {etapa === ETAPA.revisao && (
           <div className="space-y-5">
             <div className="flex gap-3 rounded-xl border border-primary/30 bg-primary/5 p-4">
               <Info className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
@@ -371,21 +452,25 @@ export function WizardNovaCompeticao() {
                 ["Prazo da pesquisa", dataHora(form.pesquisaPrazo)], ["Inscrições até", dataHora(form.inscricoesAte)],
                 ["Início", data(form.inicio)], ["Fim", data(form.fim)], ["Quórum", form.quorumQuotas || "Não definido"],
               ]} />
-              <Resumo titulo="Financeiro" icon={CircleDollarSign} onEdit={() => irPara(1)} itens={[
+              <Resumo titulo="Fases" icon={Trophy} onEdit={() => irPara(ETAPA.fases)} itens={[
+                ["Chaveamento", resumoChaveamento(form.fases)],
+                ["Trava do Top 4", pontuacao?.top4Ligado ? `${rotuloFase(pontuacao.top4Trava)} em diante` : "Top 4 desligado"],
+              ]} />
+              <Resumo titulo="Financeiro" icon={CircleDollarSign} onEdit={() => irPara(ETAPA.financeiro)} itens={[
                 ["Preço da quota", brl(form.precoQuota)],
                 ["Taxa administrativa", form.taxaAdminTipo === "nenhuma" ? "Nenhuma" : `${form.taxaAdminValor}${form.taxaAdminTipo === "percentual" ? "%" : " (valor absoluto)"}`],
                 ["Limite por pereba", form.limiteQuotas || "Sem limite"],
               ]} />
-              <Resumo titulo="Pontuação" icon={Check} onEdit={() => irPara(2)} itens={pontuacao ? [
+              <Resumo titulo="Pontuação" icon={Check} onEdit={() => irPara(ETAPA.pontuacao)} itens={pontuacao ? [
                 ...linhasCanonicas(pontuacao.score).map((l): [string, string] => [l.rotulo, `${l.pontos} pts`]),
                 ["Peso do jogo", `${pontuacao.pesoInicial} → ${pontuacao.pesoFinal}`],
                 ["Aposta Top 4", pontuacao.top4Ligado ? `Ligada · teto ${pontuacao.top4Teto} pts` : "Desligada"],
               ] : []} />
-              <Resumo titulo="Papéis" icon={Users} onEdit={() => irPara(3)} itens={form.permitePromotores ? [
+              <Resumo titulo="Papéis" icon={Users} onEdit={() => irPara(ETAPA.papeis)} itens={form.permitePromotores ? [
                 ["Promotores", "Sim"], ["Incentivo", form.incentivoTipo.replaceAll("_", " ")], ["Valor por adesão", form.incentivoTipo === "quota_extra" ? "Registro de R$ 0" : brl(form.incentivoValor)],
                 ["Teto", form.semTeto ? "Sem teto" : brl(form.incentivoTeto)], ["Limite de convites", form.limiteConvites],
               ] : [["Promotores", "Não"]]} />
-              <Resumo titulo="Regulamento" icon={FileText} onEdit={() => irPara(4)} itens={[["Regulamento", textoRegulamento.trim() ? `Rascunho incluído (${textoRegulamento.length.toLocaleString("pt-BR")} caracteres)` : "Não incluído"]]} />
+              <Resumo titulo="Regulamento" icon={FileText} onEdit={() => irPara(ETAPA.regulamento)} itens={[["Regulamento", textoRegulamento.trim() ? `Rascunho incluído (${textoRegulamento.length.toLocaleString("pt-BR")} caracteres)` : "Não incluído"]]} />
             </div>
           </div>
         )}
@@ -440,11 +525,13 @@ const COMPONENTES_SCORE: { chave: keyof ScoreRulesWizard; rotulo: string; help: 
   { chave: "gols_time", rotulo: "Bônus gols de um time", help: "Somado ao resultado" },
 ];
 
-function WizardPontuacao({ p, onChange, onRestaurar }: { p: PontuacaoWizard; onChange: (m: Partial<PontuacaoWizard>) => void; onRestaurar: () => void }) {
+function WizardPontuacao({ p, fases, onChange, onTravaChange, onRestaurar }: { p: PontuacaoWizard; fases: string[]; onChange: (m: Partial<PontuacaoWizard>) => void; onTravaChange: (fase: string) => void; onRestaurar: () => void }) {
   const linhas = linhasCanonicas({
     exato: p.score.exato || 0, resultado: p.score.resultado || 0, dif_gols: p.score.dif_gols || 0, gols_time: p.score.gols_time || 0,
   });
   const janelas = montarTop4Windows(p);
+  const ativas = p.top4Janelas.filter((janela) => !janela.bloqueada);
+  const primeiraTravada = p.top4Janelas.find((janela) => janela.bloqueada);
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -484,24 +571,42 @@ function WizardPontuacao({ p, onChange, onRestaurar }: { p: PontuacaoWizard; onC
           <Switch id="wizard-top4" checked={p.top4Ligado} onCheckedChange={(v) => onChange({ top4Ligado: v })} />
         </div>
         {p.top4Ligado && (
-          <div className="mt-4 space-y-3">
-            <div className="sm:max-w-[200px]"><NumeroInteiro id="wizard-top4-teto" label="Teto (pts)" min={1} value={p.top4Teto} onChange={(n) => onChange({ top4Teto: n })} /></div>
-            <table className="w-full text-sm">
-              <thead><tr className="text-left text-xs text-muted-foreground"><th className="py-1 font-semibold">Janela</th><th className="py-1 font-semibold">Eficácia</th><th className="py-1 text-right font-semibold">Máx.</th></tr></thead>
-              <tbody>
-                {p.top4Janelas.map((j, i) => (
-                  <tr key={j.fase} className="border-t border-border">
-                    <td className="py-2 pr-2">{j.label}</td>
-                    <td className="py-2 pr-2">
-                      {j.bloqueada ? <span className="text-xs text-muted-foreground">Travado</span> : (
-                        <div className="flex items-center gap-1"><Input aria-label={`Eficácia ${j.label}`} className="h-8 w-20" type="number" min="0" max="100" step="1" value={Number.isFinite(j.eficacia) ? j.eficacia : ""} onChange={(event) => onChange({ top4Janelas: p.top4Janelas.map((x, k) => k === i ? { ...x, eficacia: event.target.value === "" ? Number.NaN : Number(event.target.value) } : x) })} /><span className="text-xs">%</span></div>
-                      )}
-                    </td>
-                    <td className="py-2 text-right font-medium">{j.bloqueada ? "—" : `${(janelas[i]?.max_pontos ?? 0).toLocaleString("pt-BR")} pts`}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="mt-4 space-y-4">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="sm:max-w-[200px]"><NumeroInteiro id="wizard-top4-teto" label="Teto (pts)" min={1} value={p.top4Teto} onChange={(n) => onChange({ top4Teto: n })} /></div>
+              <WizardField id="wizard-top4-trava" label="Travar a partir de" help="Dessa fase em diante, a aposta fica bloqueada.">
+                <Select value={p.top4Trava} onValueChange={onTravaChange}>
+                  <SelectTrigger id="wizard-top4-trava"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {fases.filter((fase) => fase !== "terceiro_lugar").map((fase) => <SelectItem key={fase} value={fase}>{rotuloFase(fase)}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </WizardField>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[280px] text-sm">
+                <thead><tr className="text-left text-xs text-muted-foreground"><th className="py-1 font-semibold">Janela</th><th className="py-1 font-semibold">Eficácia</th><th className="py-1 text-right font-semibold">Máx.</th></tr></thead>
+                <tbody>
+                  {ativas.map((janela) => {
+                    const indice = p.top4Janelas.findIndex((item) => item.fase === janela.fase);
+                    return (
+                      <tr key={janela.fase} className="border-t border-border">
+                        <td className="py-2 pr-2">{janela.label}</td>
+                        <td className="py-2 pr-2">
+                          <div className="flex items-center gap-1"><Input aria-label={`Eficácia ${janela.label}`} className="h-8 w-20" type="number" min="0" max="100" step="1" value={Number.isFinite(janela.eficacia) ? janela.eficacia : ""} onChange={(event) => onChange({ top4Janelas: p.top4Janelas.map((item, indiceItem) => indiceItem === indice ? { ...item, eficacia: event.target.value === "" ? Number.NaN : Number(event.target.value) } : item) })} /><span className="text-xs">%</span></div>
+                        </td>
+                        <td className="py-2 text-right font-medium">{(janelas[indice]?.max_pontos ?? 0).toLocaleString("pt-BR")} pts</td>
+                      </tr>
+                    );
+                  })}
+                  {primeiraTravada && (
+                    <tr className="border-t border-border bg-muted/30">
+                      <td colSpan={3} className="py-3 text-xs font-semibold text-muted-foreground">{primeiraTravada.label} em diante — travado</td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
       </div>

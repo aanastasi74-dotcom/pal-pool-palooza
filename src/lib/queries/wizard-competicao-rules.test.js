@@ -1,7 +1,15 @@
 import { describe, expect, test } from "bun:test";
-import { gerarSlug, montarPayloadWizard, validarEtapaWizard, wizardFormInicial } from "./wizard-competicao-rules";
+import { gerarSlug, montarFasesCompeticao, montarPayloadWizard, resumoChaveamento, validarEtapaWizard, wizardFormInicial } from "./wizard-competicao-rules";
 
-const formato = [{ codigo: "copa_mundo", nome: "Copa do Mundo", disponivel: true }];
+const formato = [{
+  codigo: "copa_mundo",
+  nome: "Copa do Mundo",
+  disponivel: true,
+  config: {
+    fases: ["grupos", "round_of_64", "round_of_32", "oitavas", "quartas", "semi", "terceiro_lugar", "final"],
+    fases_opcionais: ["round_of_64", "round_of_32", "terceiro_lugar"],
+  },
+}];
 const scoreRules = { exato: 12, resultado: 4, gols_time: 1, dif_gols: 2 };
 const formValido = {
   ...wizardFormInicial,
@@ -9,6 +17,7 @@ const formValido = {
   nomeCurto: "Feminina 2027",
   slug: "feminina2027",
   formato: "copa_mundo",
+  fases: ["grupos", "oitavas", "quartas", "semi", "final"],
   precoQuota: "50",
 };
 
@@ -25,8 +34,8 @@ describe("wizard identity", () => {
 
 describe("wizard financial rules", () => {
   test("quota price must be greater than zero", () => {
-    expect(validarEtapaWizard(1, { ...formValido, precoQuota: "0" }, formato, scoreRules)).toContain("maior que zero");
-    expect(validarEtapaWizard(1, { ...formValido, precoQuota: "50" }, formato, scoreRules)).toBeNull();
+    expect(validarEtapaWizard(2, { ...formValido, precoQuota: "0" }, formato, scoreRules)).toContain("maior que zero");
+    expect(validarEtapaWizard(2, { ...formValido, precoQuota: "50" }, formato, scoreRules)).toBeNull();
   });
   test("no admin fee saves zero", () => {
     const payload = montarPayloadWizard({ ...formValido, taxaAdminTipo: "nenhuma", taxaAdminValor: "" }, scoreRules);
@@ -73,6 +82,26 @@ describe("wizard settings payload", () => {
     const incentivo = payload.settings.promotor_incentivo;
     expect(incentivo).toEqual({ tipo: "comissao", valor: 5, teto: 10 });
     expect(Object.keys(incentivo).sort()).toEqual(["teto", "tipo", "valor"]);
+  });
+});
+
+describe("fases por competição", () => {
+  test("obrigatórias sempre presentes e opcionais desligadas por padrão", () => {
+    const fases = montarFasesCompeticao(formato[0], []);
+    expect(fases).toEqual(["grupos", "oitavas", "quartas", "semi", "final"]);
+    expect(montarPayloadWizard(formValido, scoreRules).settings.fases).toEqual(fases);
+  });
+  test("opcionais entram sem alterar a ordem do catálogo", () => {
+    const fases = montarFasesCompeticao(formato[0], ["final", "terceiro_lugar", "round_of_32", "round_of_64"]);
+    expect(fases).toEqual(formato[0].config.fases);
+    expect(montarPayloadWizard({ ...formValido, fases }, scoreRules).settings.fases).toEqual(formato[0].config.fases);
+  });
+  test("fase fora do catálogo não entra e validação exige ordem canônica", () => {
+    expect(montarFasesCompeticao(formato[0], ["inventada"])).toEqual(formValido.fases);
+    expect(validarEtapaWizard(1, { ...formValido, fases: ["oitavas", "grupos", "quartas", "semi", "final"] }, formato, scoreRules)).toContain("Revise as fases");
+  });
+  test("prévia separa a decisão de terceiro lugar", () => {
+    expect(resumoChaveamento(["grupos", "oitavas", "quartas", "semi", "terceiro_lugar", "final"])).toBe("Grupos → Oitavas → Quartas → Semi → Final (+ decisão de 3º lugar)");
   });
 });
 

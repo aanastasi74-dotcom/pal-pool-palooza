@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { linhasCanonicas, montarSettingsPontuacao, presetPontuacao, validarPontuacao } from "./wizard-pontuacao-rules";
+import { derivarTop4Janelas, gerarTemplateRegulamento, linhasCanonicas, MAPA_FASE_TOP4, montarSettingsPontuacao, presetPontuacao, validarPontuacao } from "./wizard-pontuacao-rules";
 
 const copa = { score_rules: { exato: 12, resultado: 4, dif_gols: 2, gols_time: 1 }, peso_progressivo: { inicial: 1, final: 3 } };
 
@@ -28,5 +28,32 @@ describe("top4_windows", () => {
   });
   test("desligado não grava top4", () => {
     expect("top4_windows" in montarSettingsPontuacao({ ...presetPontuacao(copa), top4Ligado: false })).toBe(false);
+  });
+  test("mapa de nomes legados é exato", () => {
+    expect(MAPA_FASE_TOP4).toEqual({ grupos: "grupos", round_of_64: "round_64", round_of_32: "round_32", oitavas: "oitavas", quartas: "quartas", semi: "semis", final: "final" });
+  });
+  test("feminina deriva antes_copa, grupos e trava nas oitavas", () => {
+    const janelas = derivarTop4Janelas(["grupos", "oitavas", "quartas", "semi", "terceiro_lugar", "final"], "oitavas");
+    expect(janelas).toEqual([
+      { fase: "antes_copa", label: "Antes da Copa", eficacia: 100, bloqueada: false },
+      { fase: "grupos", label: "Grupos", eficacia: 50, bloqueada: false },
+      { fase: "oitavas", label: "Oitavas", eficacia: 0, bloqueada: true },
+      { fase: "quartas", label: "Quartas", eficacia: 0, bloqueada: true },
+      { fase: "semis", label: "Semi", eficacia: 0, bloqueada: true },
+      { fase: "final", label: "Final", eficacia: 0, bloqueada: true },
+    ]);
+    expect(janelas.some((janela) => janela.fase === "terceiro_lugar")).toBe(false);
+  });
+  test("round_of_64 e round_of_32 usam os nomes legados antes da trava", () => {
+    const janelas = derivarTop4Janelas(["grupos", "round_of_64", "round_of_32", "oitavas"], "oitavas");
+    expect(janelas.map((janela) => janela.fase)).toEqual(["antes_copa", "grupos", "round_64", "round_32", "oitavas"]);
+    expect(janelas.map((janela) => janela.eficacia)).toEqual([100, 50, 25, 13, 0]);
+  });
+  test("regulamento mostra chaveamento e uma única linha pós-trava", () => {
+    const pontuacao = { ...presetPontuacao(copa), top4Trava: "oitavas", top4Janelas: derivarTop4Janelas(["grupos", "oitavas", "quartas", "semi", "final"], "oitavas") };
+    const texto = gerarTemplateRegulamento({ nome: "Feminina", pontuacao, precoQuota: "50", limiteQuotas: "", fases: ["grupos", "oitavas", "quartas", "semi", "final"] });
+    expect(texto).toContain("Grupos → Oitavas → Quartas → Semi → Final");
+    expect(texto).toContain("**Oitavas em diante:** travado");
+    expect(texto).not.toContain("**Quartas:** travado");
   });
 });

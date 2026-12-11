@@ -1,4 +1,18 @@
 import { TOP4_REGRA_DEFAULT, type Top4Regra } from "@/lib/top4-rules";
+import { resumoChaveamento, rotuloFase } from "@/lib/queries/wizard-competicao-rules";
+
+/** Nomes legados exigidos pelo motor de pontuação; não são os nomes das fases dos jogos. */
+export const MAPA_FASE_TOP4: Record<string, string> = {
+  grupos: "grupos",
+  round_of_64: "round_64",
+  round_of_32: "round_32",
+  oitavas: "oitavas",
+  quartas: "quartas",
+  semi: "semis",
+  final: "final",
+};
+
+export type JanelaTop4Wizard = { fase: string; label: string; eficacia: number; bloqueada: boolean };
 
 /** Componentes ADITIVOS atrás do portão do resultado (shape idêntico à Copa). */
 export type ScoreRulesWizard = { exato: number; resultado: number; dif_gols: number; gols_time: number };
@@ -16,7 +30,8 @@ export type PontuacaoWizard = {
   pesoFinal: number;
   top4Ligado: boolean;
   top4Teto: number;
-  top4Janelas: { fase: string; label: string; eficacia: number; bloqueada: boolean }[];
+  top4Trava: string;
+  top4Janelas: JanelaTop4Wizard[];
 };
 
 export const SCORE_PRESET_FALLBACK: ScoreRulesWizard = { exato: 12, resultado: 4, dif_gols: 2, gols_time: 1 };
@@ -50,6 +65,7 @@ export function presetPontuacao(copa?: {
     pesoFinal: inteiro(p.final ?? p.peso_final, 1),
     top4Ligado: true,
     top4Teto: Number.isFinite(teto) && teto > 0 ? teto : TOP4_TETO_PADRAO,
+    top4Trava: "oitavas",
     top4Janelas: janelas.map((j) => ({ fase: j.fase, label: j.label, eficacia: inteiro(j.eficacia, 0), bloqueada: !!j.bloqueada })),
   };
 }
@@ -65,6 +81,23 @@ export function linhasCanonicas(score: ScoreRulesWizard): { rotulo: string; pont
   ];
 }
 export const FRASE_PORTAO = "Errou o resultado, zerou.";
+
+export function derivarTop4Janelas(fases: string[], trava: string, atuais: JanelaTop4Wizard[] = []): JanelaTop4Wizard[] {
+  const fasesDeAposta = fases.filter((fase) => fase !== "terceiro_lugar" && MAPA_FASE_TOP4[fase]);
+  const indiceTrava = fasesDeAposta.indexOf(trava);
+  const janelas: JanelaTop4Wizard[] = [{ fase: "antes_copa", label: "Antes da Copa", eficacia: 100, bloqueada: false }];
+  fasesDeAposta.forEach((fase, indice) => {
+    const legado = MAPA_FASE_TOP4[fase]!;
+    const bloqueada = indiceTrava >= 0 && indice >= indiceTrava;
+    const anterior = atuais.find((janela) => janela.fase === legado);
+    const padrao = Math.round(100 / (2 ** (indice + 1)));
+    const eficacia = !bloqueada && anterior && !anterior.bloqueada && Number.isFinite(anterior.eficacia) ? anterior.eficacia : padrao;
+    janelas.push({ fase: legado, label: rotuloFase(fase), eficacia: bloqueada ? 0 : eficacia, bloqueada });
+  });
+  const antes = atuais.find((janela) => janela.fase === "antes_copa");
+  if (antes && Number.isFinite(antes.eficacia)) janelas[0]!.eficacia = antes.eficacia;
+  return janelas;
+}
 
 export function montarTop4Windows(p: PontuacaoWizard): Top4Regra[] {
   return p.top4Janelas.map((j) => {
@@ -109,20 +142,27 @@ export function gerarTemplateRegulamento(args: {
   pontuacao: PontuacaoWizard;
   precoQuota: string;
   limiteQuotas: string;
+  fases?: string[];
 }): string {
   const { pontuacao: p } = args;
   const linhas = linhasCanonicas(p.score).map((l) => `- **${l.rotulo}:** ${l.pontos} pts`).join("\n");
+  const janelasTop4 = montarTop4Windows(p);
+  const ativasTop4 = janelasTop4.filter((janela) => !janela.bloqueada);
+  const primeiraTravada = janelasTop4.find((janela) => janela.bloqueada);
+  const linhasTop4 = [
+    ...ativasTop4.map((janela) => `- **${janela.label}:** ${janela.eficacia}% (até ${janela.max_pontos} pts)`),
+    ...(primeiraTravada ? [`- **${primeiraTravada.label} em diante:** travado`] : []),
+  ].join("\n");
   const top4 = p.top4Ligado
-    ? `\n## Aposta Top 4\n\nCada pereba aposta nos 4 primeiros colocados. Teto de **${p.top4Teto} pts**, com eficácia conforme a janela em que a aposta é feita:\n\n${montarTop4Windows(p)
-        .map((j) => `- **${j.label}:** ${j.bloqueada ? "travado" : `${j.eficacia}% (até ${j.max_pontos} pts)`}`)
-        .join("\n")}\n`
+    ? `\n## Aposta Top 4\n\nCada pereba aposta nos 4 primeiros colocados. Teto de **${p.top4Teto} pts**, com eficácia conforme a janela em que a aposta é feita:\n\n${linhasTop4}\n`
     : "";
+  const chaveamento = args.fases?.length ? `\nChaveamento: **${resumoChaveamento(args.fases)}**.\n` : "";
   return `# Regulamento — ${args.nome.trim() || "{nome da competição}"}
 
 ## Como funciona
 
 Cada pereba palpita o placar dos jogos. Os pontos acumulados definem a classificação.
-
+${chaveamento}
 ## Pontuação
 
 O acerto do resultado (vencedor ou empate) é condição de entrada. ${FRASE_PORTAO}
