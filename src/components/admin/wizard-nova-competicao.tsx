@@ -21,7 +21,7 @@ import {
   wizardFormInicial,
   erroSlug,
   faseTravaPadrao,
-  fasesObrigatorias,
+  fasesMataMata,
   montarFasesCompeticao,
   resumoChaveamento,
   rotuloFase,
@@ -98,14 +98,14 @@ export function WizardNovaCompeticao() {
 
   function atualizarFormato(codigo: string) {
     const formato = formatos.find((item) => item.codigo === codigo);
-    setForm((atual) => ({ ...atual, formato: codigo, fases: fasesObrigatorias(formato) }));
+    setForm((atual) => ({ ...atual, formato: codigo, fases: montarFasesCompeticao(formato) }));
     setErroEtapa("");
   }
 
-  function alternarFase(fase: string, marcada: boolean) {
+  function atualizarCascata(primeiraFase: string, terceiroLugar: boolean) {
     setForm((atual) => ({
       ...atual,
-      fases: montarFasesCompeticao(formatoSelecionado, marcada ? [...atual.fases, fase] : atual.fases.filter((item) => item !== fase)),
+      fases: montarFasesCompeticao(formatoSelecionado, primeiraFase, terceiroLugar),
     }));
     setErroEtapa("");
   }
@@ -308,21 +308,38 @@ export function WizardNovaCompeticao() {
             ) : (
               <>
                 <div className="space-y-3">
-                  {formatoSelecionado.config.fases.map((fase) => {
-                    const opcional = formatoSelecionado.config.fases_opcionais.includes(fase);
-                    return (
-                      <label key={fase} className="flex items-center gap-3 rounded-xl border border-border p-3 text-sm">
-                        <Checkbox
-                          checked={!opcional || form.fases.includes(fase)}
-                          disabled={!opcional}
-                          onCheckedChange={(valor) => alternarFase(fase, valor === true)}
-                          aria-label={`Fase ${rotuloFase(fase)}`}
-                        />
-                        <span className="font-medium">{rotuloFase(fase)}</span>
-                        <span className="ml-auto text-xs text-muted-foreground">{opcional ? "opcional" : "sempre tem"}</span>
-                      </label>
-                    );
-                  })}
+                  {formatoSelecionado.config.fases.filter((fase) => fase === "grupos" || fase === "final").map((fase) => (
+                    <div key={fase} className="flex items-center gap-3 rounded-xl border border-border p-3 text-sm">
+                      <Check className="h-4 w-4 shrink-0 text-primary" />
+                      <span className="font-medium">{rotuloFase(fase)}</span>
+                      <span className="ml-auto text-xs text-muted-foreground">sempre tem</span>
+                    </div>
+                  ))}
+                  {fasesMataMata(formatoSelecionado).length > 0 && (
+                    <WizardField id="wizard-primeira-fase" label="Primeira fase do mata-mata">
+                      <Select
+                        value={fasesMataMata(formatoSelecionado).find((fase) => form.fases.includes(fase)) ?? ""}
+                        onValueChange={(fase) => atualizarCascata(fase, form.fases.includes("terceiro_lugar"))}
+                      >
+                        <SelectTrigger id="wizard-primeira-fase"><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          {fasesMataMata(formatoSelecionado).map((fase) => (
+                            <SelectItem key={fase} value={fase}>{fase === "semi" ? "Semifinal" : rotuloFase(fase)}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </WizardField>
+                  )}
+                  {formatoSelecionado.config.fases.includes("terceiro_lugar") && (
+                    <div className="flex items-center justify-between gap-3 rounded-xl border border-border p-3">
+                      <label htmlFor="wizard-terceiro-lugar" className="text-sm font-medium">Decisão de 3º lugar</label>
+                      <Switch
+                        id="wizard-terceiro-lugar"
+                        checked={form.fases.includes("terceiro_lugar")}
+                        onCheckedChange={(ligado) => atualizarCascata(fasesMataMata(formatoSelecionado).find((fase) => form.fases.includes(fase)) ?? "", ligado)}
+                      />
+                    </div>
+                  )}
                 </div>
                 <div className="rounded-xl border border-border bg-muted/30 p-4">
                   <h3 className="font-display font-bold">Prévia do chaveamento</h3>

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { gerarSlug, montarFasesCompeticao, montarPayloadWizard, resumoChaveamento, validarEtapaWizard, wizardFormInicial } from "./wizard-competicao-rules";
+import { fasesMataMata, gerarSlug, montarFasesCompeticao, montarPayloadWizard, resumoChaveamento, validarEtapaWizard, wizardFormInicial } from "./wizard-competicao-rules";
 
 const formato = [{
   codigo: "copa_mundo",
@@ -7,7 +7,7 @@ const formato = [{
   disponivel: true,
   config: {
     fases: ["grupos", "round_of_64", "round_of_32", "oitavas", "quartas", "semi", "terceiro_lugar", "final"],
-    fases_opcionais: ["round_of_64", "round_of_32", "terceiro_lugar"],
+    fases_opcionais: ["round_of_64", "round_of_32", "oitavas", "quartas", "semi", "terceiro_lugar"],
   },
 }];
 const scoreRules = { exato: 12, resultado: 4, gols_time: 1, dif_gols: 2 };
@@ -86,19 +86,35 @@ describe("wizard settings payload", () => {
 });
 
 describe("fases por competição", () => {
-  test("obrigatórias sempre presentes e opcionais desligadas por padrão", () => {
-    const fases = montarFasesCompeticao(formato[0], []);
+  test("default oitavas inclui a cascata, grupos e final", () => {
+    const fases = montarFasesCompeticao(formato[0]);
     expect(fases).toEqual(["grupos", "oitavas", "quartas", "semi", "final"]);
     expect(montarPayloadWizard(formValido, scoreRules).settings.fases).toEqual(fases);
   });
-  test("opcionais entram sem alterar a ordem do catálogo", () => {
-    const fases = montarFasesCompeticao(formato[0], ["final", "terceiro_lugar", "round_of_32", "round_of_64"]);
+  test("terceiro lugar entra na posição do catálogo", () => {
+    const fases = montarFasesCompeticao(formato[0], "round_of_64", true);
     expect(fases).toEqual(formato[0].config.fases);
     expect(montarPayloadWizard({ ...formValido, fases }, scoreRules).settings.fases).toEqual(formato[0].config.fases);
   });
-  test("fase fora do catálogo não entra e validação exige ordem canônica", () => {
-    expect(montarFasesCompeticao(formato[0], ["inventada"])).toEqual(formValido.fases);
+  test("validação recusa buracos e ordem não canônica", () => {
+    expect(validarEtapaWizard(1, { ...formValido, fases: ["grupos", "oitavas", "semi", "final"] }, formato, scoreRules)).toContain("Revise as fases");
     expect(validarEtapaWizard(1, { ...formValido, fases: ["oitavas", "grupos", "quartas", "semi", "final"] }, formato, scoreRules)).toContain("Revise as fases");
+  });
+  test("semifinal gera somente grupos, semi e final", () => {
+    expect(montarFasesCompeticao(formato[0], "semi")).toEqual(["grupos", "semi", "final"]);
+  });
+  test("quartas com terceiro lugar preserva sua posição", () => {
+    expect(montarFasesCompeticao(formato[0], "quartas", true)).toEqual(["grupos", "quartas", "semi", "terceiro_lugar", "final"]);
+  });
+  test("todas as escolhas geram cascatas sem buracos", () => {
+    const mataMata = ["round_of_64", "round_of_32", "oitavas", "quartas", "semi"];
+    expect(fasesMataMata(formato[0])).toEqual(mataMata);
+    for (const [indice, fase] of mataMata.entries()) {
+      const fases = montarFasesCompeticao(formato[0], fase);
+      expect(fases).toEqual(["grupos", ...mataMata.slice(indice), "final"]);
+      expect(validarEtapaWizard(1, { ...formValido, fases }, formato, scoreRules)).toBeNull();
+      expect(montarPayloadWizard({ ...formValido, fases }, scoreRules).settings.fases).toEqual(fases);
+    }
   });
   test("prévia separa a decisão de terceiro lugar", () => {
     expect(resumoChaveamento(["grupos", "oitavas", "quartas", "semi", "terceiro_lugar", "final"])).toBe("Grupos → Oitavas → Quartas → Semi → Final (+ decisão de 3º lugar)");

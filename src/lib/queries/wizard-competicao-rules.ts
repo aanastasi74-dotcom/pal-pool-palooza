@@ -28,11 +28,23 @@ export function fasesObrigatorias(formato: FormatoWizard | undefined) {
   return formato.config.fases.filter((fase) => !formato.config.fases_opcionais.includes(fase));
 }
 
-/** Obrigatórias sempre entram; opcionais e ordem seguem exclusivamente o catálogo. */
-export function montarFasesCompeticao(formato: FormatoWizard | undefined, escolhidas: string[]) {
+export function fasesMataMata(formato: FormatoWizard | undefined) {
+  return formato?.config.fases.filter((fase) => !["grupos", "terceiro_lugar", "final"].includes(fase)) ?? [];
+}
+
+export function primeiraFasePadrao(formato: FormatoWizard | undefined) {
+  const fases = fasesMataMata(formato);
+  return fases.includes("oitavas") ? "oitavas" : fases[0] ?? "";
+}
+
+/** A primeira fase inclui toda a cascata; o terceiro lugar é independente. */
+export function montarFasesCompeticao(formato: FormatoWizard | undefined, primeiraFase = primeiraFasePadrao(formato), terceiroLugar = false) {
   if (!formato) return [];
   const obrigatorias = fasesObrigatorias(formato);
-  return formato.config.fases.filter((fase) => obrigatorias.includes(fase) || escolhidas.includes(fase));
+  const mataMata = fasesMataMata(formato);
+  const indice = mataMata.indexOf(primeiraFase);
+  const cascata = indice >= 0 ? mataMata.slice(indice) : [];
+  return formato.config.fases.filter((fase) => obrigatorias.includes(fase) || cascata.includes(fase) || (fase === "terceiro_lugar" && terceiroLugar));
 }
 
 export function resumoChaveamento(fases: string[]) {
@@ -141,7 +153,8 @@ export function validarEtapaWizard(
   if (etapa === 1) {
     const formato = formatos.find((item) => item.codigo === form.formato);
     if (!formato) return "Selecione um formato antes de configurar as fases.";
-    const esperadas = montarFasesCompeticao(formato, form.fases);
+    const primeira = fasesMataMata(formato).find((fase) => form.fases.includes(fase));
+    const esperadas = montarFasesCompeticao(formato, primeira, form.fases.includes("terceiro_lugar"));
     if (form.fases.length !== esperadas.length || form.fases.some((fase, indice) => fase !== esperadas[indice])) {
       return "Revise as fases da competição.";
     }

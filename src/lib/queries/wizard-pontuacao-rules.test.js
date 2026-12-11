@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { derivarTop4Janelas, gerarTemplateRegulamento, linhasCanonicas, MAPA_FASE_TOP4, montarSettingsPontuacao, presetPontuacao, validarPontuacao } from "./wizard-pontuacao-rules";
+import { faseTravaPadrao } from "./wizard-competicao-rules";
 
 const copa = { score_rules: { exato: 12, resultado: 4, dif_gols: 2, gols_time: 1 }, peso_progressivo: { inicial: 1, final: 3 } };
 
@@ -21,6 +22,18 @@ describe("pontuação canônica", () => {
 });
 
 describe("top4_windows", () => {
+  test("cascata nas quartas deriva trava, janelas e regulamento sem oitavas", () => {
+    const fases = ["grupos", "quartas", "semi", "terceiro_lugar", "final"];
+    const trava = faseTravaPadrao(fases);
+    expect(trava).toBe("quartas");
+    const janelas = derivarTop4Janelas(fases, trava);
+    expect(janelas.map((j) => j.fase)).toEqual(["antes_copa", "grupos", "quartas", "semis", "final"]);
+    expect(janelas.map((j) => j.bloqueada)).toEqual([false, false, true, true, true]);
+    const texto = gerarTemplateRegulamento({ nome: "Teste", pontuacao: { ...presetPontuacao(copa), top4Trava: trava, top4Janelas: janelas }, precoQuota: "50", limiteQuotas: "", fases });
+    expect(texto).toContain("Grupos → Quartas → Semi → Final (+ decisão de 3º lugar)");
+    expect(texto).toContain("**Quartas em diante:** travado");
+    expect(texto).not.toContain("Oitavas");
+  });
   test("shape da Copa com max_pontos derivado do teto", () => {
     const s = montarSettingsPontuacao(presetPontuacao(copa));
     expect(Object.keys(s.top4_windows[0]).sort()).toEqual(["bloqueada", "eficacia", "fase", "label", "max_pontos"]);
