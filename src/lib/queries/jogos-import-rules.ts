@@ -15,6 +15,13 @@ export const COLUNAS_JOGOS = [
   "peso",
 ] as const;
 export type ColunaJogo = (typeof COLUNAS_JOGOS)[number];
+/** Colunas da planilha modelo: `peso` fica de fora (continua aceito se vier no arquivo). */
+export const COLUNAS_MODELO: ColunaJogo[] = COLUNAS_JOGOS.filter((c) => c !== "peso");
+export const AJUDA_PESO =
+  "O peso é calculado automaticamente pelo modelo da competição; informe a coluna peso só para forçar um valor.";
+export const PESO_AUTOMATICO = "automático";
+/** O que a prévia mostra na coluna peso: o valor do arquivo ou "automático". */
+export const rotuloPesoPrevia = (valor: string) => (valor.trim() ? valor.trim() : PESO_AUTOMATICO);
 export const COLUNAS_OBRIGATORIAS: ColunaJogo[] = ["numero_jogo", "fase", "data_jogo", "casa", "fora"];
 export const STATUS_IMPORTAVEIS = ["rascunho", "pesquisa", "inscricoes"];
 
@@ -209,10 +216,10 @@ export function gerarCsvModelo(fases: string[]): string {
   const faseGrupos = fases.includes("grupos") ? "grupos" : (fases[0] ?? "grupos");
   const faseMata = fases.find((f) => !FASES_SEM_MATA_MATA.includes(f)) ?? faseGrupos;
   const linhas = [
-    COLUNAS_JOGOS.join(","),
-    `1,${faseGrupos},11/06/2027 16:00,Aurora FC,Estrela do Vale,,,,,`,
-    `2,${faseGrupos},12/06/2027 19:30,Porto Real,Serra Azul,Arena Central,São Paulo,,,`,
-    `49,${faseMata},28/06/2027 13:00,TBD,TBD,,,1A,2B,2`,
+    COLUNAS_MODELO.join(","),
+    `1,${faseGrupos},11/06/2027 16:00,Aurora FC,Estrela do Vale,,,,`,
+    `2,${faseGrupos},12/06/2027 19:30,Porto Real,Serra Azul,Arena Central,São Paulo,,`,
+    `49,${faseMata},28/06/2027 13:00,TBD,TBD,,,1A,2B`,
   ];
   return `${linhas.join("\r\n")}\r\n`;
 }

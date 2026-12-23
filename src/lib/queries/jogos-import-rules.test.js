@@ -116,11 +116,35 @@ describe("gerarCsvModelo", () => {
   test("cabeçalho exato e 3 exemplos que passam na validação", () => {
     const csv = gerarCsvModelo(fases);
     const matriz = csv.trim().split("\r\n").map((l) => l.split(","));
-    expect(matriz[0]).toEqual(["numero_jogo", "fase", "data_jogo", "casa", "fora", "estadio", "cidade", "slot_casa", "slot_visitante", "peso"]);
+    expect(matriz[0]).toEqual(["numero_jogo", "fase", "data_jogo", "casa", "fora", "estadio", "cidade", "slot_casa", "slot_visitante"]);
+    expect(csv).not.toContain("peso");
     const r = lerMatrizJogos(matriz);
     const previa = validarJogos(r.linhas, fases);
     expect(contarPrevia(previa)).toEqual({ total: 3, ok: 3, erro: 0 });
     expect(previa[1].jogo.estadio).toBe("Arena Central");
     expect(previa[2].jogo).toMatchObject({ fase: "oitavas", casa: "TBD", fora: "TBD", slot_casa: "1A", slot_visitante: "2B" });
+  });
+});
+
+describe("peso automático", () => {
+  test("help explica que o peso é calculado e só se informa para forçar", async () => {
+    const { AJUDA_PESO, COLUNAS_MODELO, COLUNAS_JOGOS } = await import("./jogos-import-rules");
+    expect(AJUDA_PESO).toBe(
+      "O peso é calculado automaticamente pelo modelo da competição; informe a coluna peso só para forçar um valor.",
+    );
+    expect(COLUNAS_MODELO).not.toContain("peso");
+    expect(COLUNAS_JOGOS).toContain("peso");
+  });
+
+  test("prévia mostra automático sem peso e o valor quando informado", async () => {
+    const { rotuloPesoPrevia } = await import("./jogos-import-rules");
+    expect(rotuloPesoPrevia("")).toBe("automático");
+    expect(rotuloPesoPrevia("  ")).toBe("automático");
+    expect(rotuloPesoPrevia("3")).toBe("3");
+  });
+
+  test("linha sem peso não manda a chave peso; com peso manda o valor", () => {
+    expect("peso" in validarJogos([linha()], fases)[0].jogo).toBe(false);
+    expect(validarJogos([linha({ peso: "3" })], fases)[0].jogo.peso).toBe(3);
   });
 });

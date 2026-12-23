@@ -11,7 +11,9 @@ import {
   useJogosCompeticao,
 } from "@/lib/queries/admin-jogos-import";
 import {
+  AJUDA_PESO,
   COLUNAS_JOGOS,
+  COLUNAS_MODELO,
   COLUNAS_OBRIGATORIAS,
   type ColunaJogo,
   STATUS_IMPORTAVEIS,
@@ -22,6 +24,7 @@ import {
   isoParaBrasiliaLocal,
   jogosValidos,
   lerMatrizJogos,
+  rotuloPesoPrevia,
   validarJogos,
 } from "@/lib/queries/jogos-import-rules";
 import { rotuloFase } from "@/lib/queries/wizard-competicao-rules";
@@ -183,9 +186,9 @@ function CargaJogos({ slug, fases, jogos }: { slug: string; fases: string[]; jog
     <div className="space-y-3">
       <p className="text-xs text-muted-foreground">
         Envie uma planilha CSV ou XLSX com o cabeçalho na primeira linha:{" "}
-        <span className="font-mono break-words">{COLUNAS_JOGOS.join(", ")}</span>. As 5 primeiras colunas são
+        <span className="font-mono break-words">{COLUNAS_MODELO.join(", ")}</span>. As 5 primeiras colunas são
         obrigatórias. Datas em <span className="font-mono">dd/mm/aaaa hh:mm</span> (horário de Brasília) ou ISO. Fases
-        aceitas: <span className="font-mono break-words">{fases.join(", ") || "—"}</span>.
+        aceitas: <span className="font-mono break-words">{fases.join(", ") || "—"}</span>. {AJUDA_PESO}
       </p>
 
       <div className="flex flex-wrap gap-2">
@@ -294,6 +297,11 @@ function CargaJogos({ slug, fases, jogos }: { slug: string; fases: string[]; jog
               {resultado.removidos === 1 ? "" : "s"}
             </span>
           </p>
+          <p className="text-muted-foreground">
+            {resultado.pesosCalculados === 0
+              ? "Nenhum peso calculado automaticamente."
+              : `${resultado.pesosCalculados} peso${resultado.pesosCalculados === 1 ? "" : "s"} calculado${resultado.pesosCalculados === 1 ? "" : "s"} automaticamente pelo modelo da competição.`}
+          </p>
           {resultado.erros.length > 0 && (
             <div className="space-y-1">
               <p className="font-semibold text-destructive">
@@ -332,7 +340,11 @@ function LinhaPreviaRow({ linha, valores, erros }: { linha: number; valores: Rec
         </td>
         {COLUNAS_JOGOS.map((c) => (
           <td key={c} className="px-2 py-1.5 whitespace-nowrap">
-            {valores[c] || (COLUNAS_OBRIGATORIAS.includes(c) ? <span className="text-destructive">vazio</span> : "")}
+            {c === "peso" && !valores[c] ? (
+              <span className="text-muted-foreground italic">{rotuloPesoPrevia(valores[c])}</span>
+            ) : (
+              valores[c] || (COLUNAS_OBRIGATORIAS.includes(c) ? <span className="text-destructive">vazio</span> : "")
+            )}
           </td>
         ))}
       </tr>

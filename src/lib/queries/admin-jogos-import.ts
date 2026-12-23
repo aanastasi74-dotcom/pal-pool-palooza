@@ -18,6 +18,8 @@ export type JogoCarregado = {
 export type ResultadoImportacao = {
   inseridos: number;
   removidos: number;
+  /** Jogos sem peso no arquivo, calculados pela regra da competição. */
+  pesosCalculados: number;
   erros: { numero_jogo: string | null; erro: string }[];
 };
 
@@ -84,12 +86,14 @@ export function useImportarJogos(slug: string) {
         erro?: string;
         inseridos?: number;
         removidos?: number;
+        pesos_calculados?: number | null;
         erros?: { numero_jogo?: string | number | null; erro?: string }[];
       };
       if (!r.ok) throw new Error(ERROS[r.erro ?? ""] ?? r.erro ?? "Não foi possível carregar os jogos");
       return {
         inseridos: Number(r.inseridos ?? 0),
         removidos: Number(r.removidos ?? 0),
+        pesosCalculados: Number(r.pesos_calculados ?? 0),
         erros: (r.erros ?? []).map((e) => ({
           numero_jogo: e.numero_jogo == null ? null : String(e.numero_jogo),
           erro: e.erro ?? "erro desconhecido",

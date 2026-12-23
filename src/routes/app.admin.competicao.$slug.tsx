@@ -7,6 +7,8 @@ import { LotesAprovacaoSection } from "@/components/admin/lotes-aprovacao-sectio
 import { PromotoresSection } from "@/components/admin/promotores-section";
 import { IncentivosSection } from "@/components/admin/incentivos-section";
 import { JogosImportSection } from "@/components/admin/jogos-import-section";
+import { CicloVidaSection } from "@/components/admin/ciclo-vida-section";
+import { RegulamentoSection } from "@/components/admin/regulamento-section";
 import { CancelamentoSection } from "@/components/admin/cancelamento-section";
 
 export const Route = createFileRoute("/app/admin/competicao/$slug")({
@@ -62,8 +64,10 @@ function ConsoleGenerico() {
         <p className="mt-1 text-sm text-muted-foreground break-words">{comp.nome}</p>
       </div>
 
+      <CicloVidaSection slug={slug} />
       <LotesAprovacaoSection slug={slug} />
       <JogosImportSection slug={slug} />
+      <RegulamentoSection slug={slug} />
       <PromotoresSection slug={slug} />
       <IncentivosSection slug={slug} />
       <CancelamentoSection slug={slug} />

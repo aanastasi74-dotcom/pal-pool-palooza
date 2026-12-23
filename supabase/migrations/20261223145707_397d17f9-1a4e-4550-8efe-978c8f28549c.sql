@@ -1,0 +1,1 @@
+COMMENT ON FUNCTION public.mudar_status_competicao(text, text) IS 'S4.5 ciclo de vida';
