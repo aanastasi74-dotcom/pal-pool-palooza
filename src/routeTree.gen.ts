@@ -9,118 +9,73 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as RegrasRouteImport } from './routes/regras'
-import { Route as RedefinirSenhaRouteImport } from './routes/redefinir-senha'
-import { Route as ManutencaoRouteImport } from './routes/manutencao'
-import { Route as LoginRouteImport } from './routes/login'
-import { Route as EsqueciSenhaRouteImport } from './routes/esqueci-senha'
-import { Route as DemoRouteImport } from './routes/demo'
-import { Route as CompletarPerfilRouteImport } from './routes/completar-perfil'
-import { Route as ChampionsRouteImport } from './routes/champions'
-import { Route as CadastroNaoAprovadoRouteImport } from './routes/cadastro-nao-aprovado'
-import { Route as AppRouteImport } from './routes/app'
-import { Route as AguardandoAprovacaoRouteImport } from './routes/aguardando-aprovacao'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AguardandoAprovacaoRouteImport } from './routes/aguardando-aprovacao'
+import { Route as AppRouteImport } from './routes/app'
+import { Route as CadastroNaoAprovadoRouteImport } from './routes/cadastro-nao-aprovado'
+import { Route as ChampionsRouteImport } from './routes/champions'
+import { Route as CompletarPerfilRouteImport } from './routes/completar-perfil'
+import { Route as DemoRouteImport } from './routes/demo'
+import { Route as EsqueciSenhaRouteImport } from './routes/esqueci-senha'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as ManutencaoRouteImport } from './routes/manutencao'
+import { Route as RedefinirSenhaRouteImport } from './routes/redefinir-senha'
+import { Route as RegrasRouteImport } from './routes/regras'
 import { Route as AppIndexRouteImport } from './routes/app.index'
-import { Route as CadastroTokenRouteImport } from './routes/cadastro.$token'
-import { Route as AppWrappedRouteImport } from './routes/app.wrapped'
-import { Route as AppTimesRouteImport } from './routes/app.times'
-import { Route as AppSimuladorRouteImport } from './routes/app.simulador'
-import { Route as AppRankingRouteImport } from './routes/app.ranking'
-import { Route as AppQuotasRouteImport } from './routes/app.quotas'
-import { Route as AppPremioRouteImport } from './routes/app.premio'
-import { Route as AppPerfilRouteImport } from './routes/app.perfil'
-import { Route as AppPalpitesRouteImport } from './routes/app.palpites'
-import { Route as AppJogosRouteImport } from './routes/app.jogos'
-import { Route as AppFemininaRouteImport } from './routes/app.feminina'
-import { Route as AppEstadiosRouteImport } from './routes/app.estadios'
-import { Route as AppCopa2026RouteImport } from './routes/app.copa2026'
-import { Route as AppComprarQuotaRouteImport } from './routes/app.comprar-quota'
-import { Route as AppChampionsRouteImport } from './routes/app.champions'
-import { Route as AppBoletinsRouteImport } from './routes/app.boletins'
 import { Route as AppAdminRouteImport } from './routes/app.admin'
+import { Route as AppBoletinsRouteImport } from './routes/app.boletins'
+import { Route as AppChampionsRouteImport } from './routes/app.champions'
+import { Route as AppComprarQuotaRouteImport } from './routes/app.comprar-quota'
+import { Route as AppCopa2026RouteImport } from './routes/app.copa2026'
+import { Route as AppEstadiosRouteImport } from './routes/app.estadios'
+import { Route as AppFemininaRouteImport } from './routes/app.feminina'
+import { Route as AppJogosRouteImport } from './routes/app.jogos'
+import { Route as AppPalpitesRouteImport } from './routes/app.palpites'
+import { Route as AppPerfilRouteImport } from './routes/app.perfil'
+import { Route as AppPremioRouteImport } from './routes/app.premio'
+import { Route as AppQuotasRouteImport } from './routes/app.quotas'
+import { Route as AppRankingRouteImport } from './routes/app.ranking'
+import { Route as AppSimuladorRouteImport } from './routes/app.simulador'
+import { Route as AppTimesRouteImport } from './routes/app.times'
+import { Route as AppWrappedRouteImport } from './routes/app.wrapped'
+import { Route as CadastroTokenRouteImport } from './routes/cadastro.$token'
 import { Route as AppAdminIndexRouteImport } from './routes/app.admin.index'
-import { Route as AppPesquisaSlugRouteImport } from './routes/app.pesquisa.$slug'
-import { Route as AppPerebaUser_idRouteImport } from './routes/app.pereba.$user_id'
-import { Route as AppPalpitesTop4RouteImport } from './routes/app.palpites_.top4'
-import { Route as AppPagamentoQuota_idRouteImport } from './routes/app.pagamento.$quota_id'
-import { Route as AppPagamentoLoteLote_idRouteImport } from './routes/app.pagamento-lote.$lote_id'
-import { Route as AppInscricaoSlugRouteImport } from './routes/app.inscricao.$slug'
-import { Route as AppBoletimDataRouteImport } from './routes/app.boletim.$data'
-import { Route as AppAdminSyncRouteImport } from './routes/app.admin.sync'
-import { Route as AppAdminSaudeRouteImport } from './routes/app.admin.saude'
-import { Route as AppAdminReportesRouteImport } from './routes/app.admin.reportes'
-import { Route as AppAdminRelatoriosRouteImport } from './routes/app.admin.relatorios'
-import { Route as AppAdminQuotasRouteImport } from './routes/app.admin.quotas'
-import { Route as AppAdminPremiacaoRouteImport } from './routes/app.admin.premiacao'
-import { Route as AppAdminPesquisasRouteImport } from './routes/app.admin.pesquisas'
-import { Route as AppAdminPerfisPersonalidadeRouteImport } from './routes/app.admin.perfis-personalidade'
-import { Route as AppAdminPerfisRouteImport } from './routes/app.admin.perfis'
-import { Route as AppAdminPagamentosRouteImport } from './routes/app.admin.pagamentos'
-import { Route as AppAdminNovaCompeticaoRouteImport } from './routes/app.admin.nova-competicao'
-import { Route as AppAdminJogosRouteImport } from './routes/app.admin.jogos'
-import { Route as AppAdminFinanceiroRouteImport } from './routes/app.admin.financeiro'
-import { Route as AppAdminEncerrarCopaRouteImport } from './routes/app.admin.encerrar-copa'
-import { Route as AppAdminCopa2026RouteImport } from './routes/app.admin.copa2026'
-import { Route as AppAdminConvitesRouteImport } from './routes/app.admin.convites'
-import { Route as AppAdminConfiguracoesRouteImport } from './routes/app.admin.configuracoes'
-import { Route as AppAdminChampionsRouteImport } from './routes/app.admin.champions'
-import { Route as AppAdminBoletinsRouteImport } from './routes/app.admin.boletins'
 import { Route as AppAdminAuditoriaRouteImport } from './routes/app.admin.auditoria'
-import { Route as AppPalpitesTop4EstatisticasRouteImport } from './routes/app.palpites_.top4_.estatisticas'
-import { Route as AppJogoMatch_idPalpitesRouteImport } from './routes/app.jogo.$match_id.palpites'
-import { Route as AppJogoMatch_idDetalhesRouteImport } from './routes/app.jogo.$match_id.detalhes'
-import { Route as AppAdminPesquisasIdRouteImport } from './routes/app.admin.pesquisas_.$id'
+import { Route as AppAdminBoletinsRouteImport } from './routes/app.admin.boletins'
+import { Route as AppAdminChampionsRouteImport } from './routes/app.admin.champions'
+import { Route as AppAdminConfiguracoesRouteImport } from './routes/app.admin.configuracoes'
+import { Route as AppAdminConvitesRouteImport } from './routes/app.admin.convites'
+import { Route as AppAdminCopa2026RouteImport } from './routes/app.admin.copa2026'
+import { Route as AppAdminEncerrarCopaRouteImport } from './routes/app.admin.encerrar-copa'
+import { Route as AppAdminFinanceiroRouteImport } from './routes/app.admin.financeiro'
+import { Route as AppAdminJogosRouteImport } from './routes/app.admin.jogos'
+import { Route as AppAdminNovaCompeticaoRouteImport } from './routes/app.admin.nova-competicao'
+import { Route as AppAdminPagamentosRouteImport } from './routes/app.admin.pagamentos'
+import { Route as AppAdminPerfisRouteImport } from './routes/app.admin.perfis'
+import { Route as AppAdminPerfisPersonalidadeRouteImport } from './routes/app.admin.perfis-personalidade'
+import { Route as AppAdminPesquisasRouteImport } from './routes/app.admin.pesquisas'
+import { Route as AppAdminPremiacaoRouteImport } from './routes/app.admin.premiacao'
+import { Route as AppAdminQuotasRouteImport } from './routes/app.admin.quotas'
+import { Route as AppAdminRelatoriosRouteImport } from './routes/app.admin.relatorios'
+import { Route as AppAdminReportesRouteImport } from './routes/app.admin.reportes'
+import { Route as AppAdminSaudeRouteImport } from './routes/app.admin.saude'
+import { Route as AppAdminSyncRouteImport } from './routes/app.admin.sync'
+import { Route as AppBoletimDataRouteImport } from './routes/app.boletim.$data'
+import { Route as AppInscricaoSlugRouteImport } from './routes/app.inscricao.$slug'
+import { Route as AppPagamentoLoteLote_idRouteImport } from './routes/app.pagamento-lote.$lote_id'
+import { Route as AppPagamentoQuota_idRouteImport } from './routes/app.pagamento.$quota_id'
+import { Route as AppPalpitesTop4RouteImport } from './routes/app.palpites_.top4'
+import { Route as AppPerebaUser_idRouteImport } from './routes/app.pereba.$user_id'
+import { Route as AppPesquisaSlugRouteImport } from './routes/app.pesquisa.$slug'
 import { Route as AppAdminCompeticaoSlugRouteImport } from './routes/app.admin.competicao.$slug'
+import { Route as AppAdminPesquisasIdRouteImport } from './routes/app.admin.pesquisas_.$id'
+import { Route as AppJogoMatch_idDetalhesRouteImport } from './routes/app.jogo.$match_id.detalhes'
+import { Route as AppJogoMatch_idPalpitesRouteImport } from './routes/app.jogo.$match_id.palpites'
+import { Route as AppPalpitesTop4EstatisticasRouteImport } from './routes/app.palpites_.top4_.estatisticas'
 
-const RegrasRoute = RegrasRouteImport.update({
-  id: '/regras',
-  path: '/regras',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RedefinirSenhaRoute = RedefinirSenhaRouteImport.update({
-  id: '/redefinir-senha',
-  path: '/redefinir-senha',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ManutencaoRoute = ManutencaoRouteImport.update({
-  id: '/manutencao',
-  path: '/manutencao',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LoginRoute = LoginRouteImport.update({
-  id: '/login',
-  path: '/login',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const EsqueciSenhaRoute = EsqueciSenhaRouteImport.update({
-  id: '/esqueci-senha',
-  path: '/esqueci-senha',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DemoRoute = DemoRouteImport.update({
-  id: '/demo',
-  path: '/demo',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CompletarPerfilRoute = CompletarPerfilRouteImport.update({
-  id: '/completar-perfil',
-  path: '/completar-perfil',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ChampionsRoute = ChampionsRouteImport.update({
-  id: '/champions',
-  path: '/champions',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CadastroNaoAprovadoRoute = CadastroNaoAprovadoRouteImport.update({
-  id: '/cadastro-nao-aprovado',
-  path: '/cadastro-nao-aprovado',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AppRoute = AppRouteImport.update({
-  id: '/app',
-  path: '/app',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AguardandoAprovacaoRoute = AguardandoAprovacaoRouteImport.update({
@@ -128,9 +83,54 @@ const AguardandoAprovacaoRoute = AguardandoAprovacaoRouteImport.update({
   path: '/aguardando-aprovacao',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const AppRoute = AppRouteImport.update({
+  id: '/app',
+  path: '/app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CadastroNaoAprovadoRoute = CadastroNaoAprovadoRouteImport.update({
+  id: '/cadastro-nao-aprovado',
+  path: '/cadastro-nao-aprovado',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChampionsRoute = ChampionsRouteImport.update({
+  id: '/champions',
+  path: '/champions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CompletarPerfilRoute = CompletarPerfilRouteImport.update({
+  id: '/completar-perfil',
+  path: '/completar-perfil',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DemoRoute = DemoRouteImport.update({
+  id: '/demo',
+  path: '/demo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EsqueciSenhaRoute = EsqueciSenhaRouteImport.update({
+  id: '/esqueci-senha',
+  path: '/esqueci-senha',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ManutencaoRoute = ManutencaoRouteImport.update({
+  id: '/manutencao',
+  path: '/manutencao',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RedefinirSenhaRoute = RedefinirSenhaRouteImport.update({
+  id: '/redefinir-senha',
+  path: '/redefinir-senha',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegrasRoute = RegrasRouteImport.update({
+  id: '/regras',
+  path: '/regras',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppIndexRoute = AppIndexRouteImport.update({
@@ -138,79 +138,9 @@ const AppIndexRoute = AppIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppRoute,
 } as any)
-const CadastroTokenRoute = CadastroTokenRouteImport.update({
-  id: '/cadastro/$token',
-  path: '/cadastro/$token',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AppWrappedRoute = AppWrappedRouteImport.update({
-  id: '/wrapped',
-  path: '/wrapped',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppTimesRoute = AppTimesRouteImport.update({
-  id: '/times',
-  path: '/times',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppSimuladorRoute = AppSimuladorRouteImport.update({
-  id: '/simulador',
-  path: '/simulador',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppRankingRoute = AppRankingRouteImport.update({
-  id: '/ranking',
-  path: '/ranking',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppQuotasRoute = AppQuotasRouteImport.update({
-  id: '/quotas',
-  path: '/quotas',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppPremioRoute = AppPremioRouteImport.update({
-  id: '/premio',
-  path: '/premio',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppPerfilRoute = AppPerfilRouteImport.update({
-  id: '/perfil',
-  path: '/perfil',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppPalpitesRoute = AppPalpitesRouteImport.update({
-  id: '/palpites',
-  path: '/palpites',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppJogosRoute = AppJogosRouteImport.update({
-  id: '/jogos',
-  path: '/jogos',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppFemininaRoute = AppFemininaRouteImport.update({
-  id: '/feminina',
-  path: '/feminina',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppEstadiosRoute = AppEstadiosRouteImport.update({
-  id: '/estadios',
-  path: '/estadios',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppCopa2026Route = AppCopa2026RouteImport.update({
-  id: '/copa2026',
-  path: '/copa2026',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppComprarQuotaRoute = AppComprarQuotaRouteImport.update({
-  id: '/comprar-quota',
-  path: '/comprar-quota',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppChampionsRoute = AppChampionsRouteImport.update({
-  id: '/champions',
-  path: '/champions',
+const AppAdminRoute = AppAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => AppRoute,
 } as any)
 const AppBoletinsRoute = AppBoletinsRouteImport.update({
@@ -218,84 +148,144 @@ const AppBoletinsRoute = AppBoletinsRouteImport.update({
   path: '/boletins',
   getParentRoute: () => AppRoute,
 } as any)
-const AppAdminRoute = AppAdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
+const AppChampionsRoute = AppChampionsRouteImport.update({
+  id: '/champions',
+  path: '/champions',
   getParentRoute: () => AppRoute,
+} as any)
+const AppComprarQuotaRoute = AppComprarQuotaRouteImport.update({
+  id: '/comprar-quota',
+  path: '/comprar-quota',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCopa2026Route = AppCopa2026RouteImport.update({
+  id: '/copa2026',
+  path: '/copa2026',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppEstadiosRoute = AppEstadiosRouteImport.update({
+  id: '/estadios',
+  path: '/estadios',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppFemininaRoute = AppFemininaRouteImport.update({
+  id: '/feminina',
+  path: '/feminina',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppJogosRoute = AppJogosRouteImport.update({
+  id: '/jogos',
+  path: '/jogos',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPalpitesRoute = AppPalpitesRouteImport.update({
+  id: '/palpites',
+  path: '/palpites',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPerfilRoute = AppPerfilRouteImport.update({
+  id: '/perfil',
+  path: '/perfil',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPremioRoute = AppPremioRouteImport.update({
+  id: '/premio',
+  path: '/premio',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppQuotasRoute = AppQuotasRouteImport.update({
+  id: '/quotas',
+  path: '/quotas',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppRankingRoute = AppRankingRouteImport.update({
+  id: '/ranking',
+  path: '/ranking',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSimuladorRoute = AppSimuladorRouteImport.update({
+  id: '/simulador',
+  path: '/simulador',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppTimesRoute = AppTimesRouteImport.update({
+  id: '/times',
+  path: '/times',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppWrappedRoute = AppWrappedRouteImport.update({
+  id: '/wrapped',
+  path: '/wrapped',
+  getParentRoute: () => AppRoute,
+} as any)
+const CadastroTokenRoute = CadastroTokenRouteImport.update({
+  id: '/cadastro/$token',
+  path: '/cadastro/$token',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AppAdminIndexRoute = AppAdminIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AppAdminRoute,
 } as any)
-const AppPesquisaSlugRoute = AppPesquisaSlugRouteImport.update({
-  id: '/pesquisa/$slug',
-  path: '/pesquisa/$slug',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppPerebaUser_idRoute = AppPerebaUser_idRouteImport.update({
-  id: '/pereba/$user_id',
-  path: '/pereba/$user_id',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppPalpitesTop4Route = AppPalpitesTop4RouteImport.update({
-  id: '/palpites_/top4',
-  path: '/palpites/top4',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppPagamentoQuota_idRoute = AppPagamentoQuota_idRouteImport.update({
-  id: '/pagamento/$quota_id',
-  path: '/pagamento/$quota_id',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppPagamentoLoteLote_idRoute = AppPagamentoLoteLote_idRouteImport.update({
-  id: '/pagamento-lote/$lote_id',
-  path: '/pagamento-lote/$lote_id',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppInscricaoSlugRoute = AppInscricaoSlugRouteImport.update({
-  id: '/inscricao/$slug',
-  path: '/inscricao/$slug',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppBoletimDataRoute = AppBoletimDataRouteImport.update({
-  id: '/boletim/$data',
-  path: '/boletim/$data',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppAdminSyncRoute = AppAdminSyncRouteImport.update({
-  id: '/sync',
-  path: '/sync',
+const AppAdminAuditoriaRoute = AppAdminAuditoriaRouteImport.update({
+  id: '/auditoria',
+  path: '/auditoria',
   getParentRoute: () => AppAdminRoute,
 } as any)
-const AppAdminSaudeRoute = AppAdminSaudeRouteImport.update({
-  id: '/saude',
-  path: '/saude',
+const AppAdminBoletinsRoute = AppAdminBoletinsRouteImport.update({
+  id: '/boletins',
+  path: '/boletins',
   getParentRoute: () => AppAdminRoute,
 } as any)
-const AppAdminReportesRoute = AppAdminReportesRouteImport.update({
-  id: '/reportes',
-  path: '/reportes',
+const AppAdminChampionsRoute = AppAdminChampionsRouteImport.update({
+  id: '/champions',
+  path: '/champions',
   getParentRoute: () => AppAdminRoute,
 } as any)
-const AppAdminRelatoriosRoute = AppAdminRelatoriosRouteImport.update({
-  id: '/relatorios',
-  path: '/relatorios',
+const AppAdminConfiguracoesRoute = AppAdminConfiguracoesRouteImport.update({
+  id: '/configuracoes',
+  path: '/configuracoes',
   getParentRoute: () => AppAdminRoute,
 } as any)
-const AppAdminQuotasRoute = AppAdminQuotasRouteImport.update({
-  id: '/quotas',
-  path: '/quotas',
+const AppAdminConvitesRoute = AppAdminConvitesRouteImport.update({
+  id: '/convites',
+  path: '/convites',
   getParentRoute: () => AppAdminRoute,
 } as any)
-const AppAdminPremiacaoRoute = AppAdminPremiacaoRouteImport.update({
-  id: '/premiacao',
-  path: '/premiacao',
+const AppAdminCopa2026Route = AppAdminCopa2026RouteImport.update({
+  id: '/copa2026',
+  path: '/copa2026',
   getParentRoute: () => AppAdminRoute,
 } as any)
-const AppAdminPesquisasRoute = AppAdminPesquisasRouteImport.update({
-  id: '/pesquisas',
-  path: '/pesquisas',
+const AppAdminEncerrarCopaRoute = AppAdminEncerrarCopaRouteImport.update({
+  id: '/encerrar-copa',
+  path: '/encerrar-copa',
+  getParentRoute: () => AppAdminRoute,
+} as any)
+const AppAdminFinanceiroRoute = AppAdminFinanceiroRouteImport.update({
+  id: '/financeiro',
+  path: '/financeiro',
+  getParentRoute: () => AppAdminRoute,
+} as any)
+const AppAdminJogosRoute = AppAdminJogosRouteImport.update({
+  id: '/jogos',
+  path: '/jogos',
+  getParentRoute: () => AppAdminRoute,
+} as any)
+const AppAdminNovaCompeticaoRoute = AppAdminNovaCompeticaoRouteImport.update({
+  id: '/nova-competicao',
+  path: '/nova-competicao',
+  getParentRoute: () => AppAdminRoute,
+} as any)
+const AppAdminPagamentosRoute = AppAdminPagamentosRouteImport.update({
+  id: '/pagamentos',
+  path: '/pagamentos',
+  getParentRoute: () => AppAdminRoute,
+} as any)
+const AppAdminPerfisRoute = AppAdminPerfisRouteImport.update({
+  id: '/perfis',
+  path: '/perfis',
   getParentRoute: () => AppAdminRoute,
 } as any)
 const AppAdminPerfisPersonalidadeRoute =
@@ -304,65 +294,95 @@ const AppAdminPerfisPersonalidadeRoute =
     path: '/perfis-personalidade',
     getParentRoute: () => AppAdminRoute,
   } as any)
-const AppAdminPerfisRoute = AppAdminPerfisRouteImport.update({
-  id: '/perfis',
-  path: '/perfis',
+const AppAdminPesquisasRoute = AppAdminPesquisasRouteImport.update({
+  id: '/pesquisas',
+  path: '/pesquisas',
   getParentRoute: () => AppAdminRoute,
 } as any)
-const AppAdminPagamentosRoute = AppAdminPagamentosRouteImport.update({
-  id: '/pagamentos',
-  path: '/pagamentos',
+const AppAdminPremiacaoRoute = AppAdminPremiacaoRouteImport.update({
+  id: '/premiacao',
+  path: '/premiacao',
   getParentRoute: () => AppAdminRoute,
 } as any)
-const AppAdminNovaCompeticaoRoute = AppAdminNovaCompeticaoRouteImport.update({
-  id: '/nova-competicao',
-  path: '/nova-competicao',
+const AppAdminQuotasRoute = AppAdminQuotasRouteImport.update({
+  id: '/quotas',
+  path: '/quotas',
   getParentRoute: () => AppAdminRoute,
 } as any)
-const AppAdminJogosRoute = AppAdminJogosRouteImport.update({
-  id: '/jogos',
-  path: '/jogos',
+const AppAdminRelatoriosRoute = AppAdminRelatoriosRouteImport.update({
+  id: '/relatorios',
+  path: '/relatorios',
   getParentRoute: () => AppAdminRoute,
 } as any)
-const AppAdminFinanceiroRoute = AppAdminFinanceiroRouteImport.update({
-  id: '/financeiro',
-  path: '/financeiro',
+const AppAdminReportesRoute = AppAdminReportesRouteImport.update({
+  id: '/reportes',
+  path: '/reportes',
   getParentRoute: () => AppAdminRoute,
 } as any)
-const AppAdminEncerrarCopaRoute = AppAdminEncerrarCopaRouteImport.update({
-  id: '/encerrar-copa',
-  path: '/encerrar-copa',
+const AppAdminSaudeRoute = AppAdminSaudeRouteImport.update({
+  id: '/saude',
+  path: '/saude',
   getParentRoute: () => AppAdminRoute,
 } as any)
-const AppAdminCopa2026Route = AppAdminCopa2026RouteImport.update({
-  id: '/copa2026',
-  path: '/copa2026',
+const AppAdminSyncRoute = AppAdminSyncRouteImport.update({
+  id: '/sync',
+  path: '/sync',
   getParentRoute: () => AppAdminRoute,
 } as any)
-const AppAdminConvitesRoute = AppAdminConvitesRouteImport.update({
-  id: '/convites',
-  path: '/convites',
+const AppBoletimDataRoute = AppBoletimDataRouteImport.update({
+  id: '/boletim/$data',
+  path: '/boletim/$data',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppInscricaoSlugRoute = AppInscricaoSlugRouteImport.update({
+  id: '/inscricao/$slug',
+  path: '/inscricao/$slug',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPagamentoLoteLote_idRoute = AppPagamentoLoteLote_idRouteImport.update({
+  id: '/pagamento-lote/$lote_id',
+  path: '/pagamento-lote/$lote_id',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPagamentoQuota_idRoute = AppPagamentoQuota_idRouteImport.update({
+  id: '/pagamento/$quota_id',
+  path: '/pagamento/$quota_id',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPalpitesTop4Route = AppPalpitesTop4RouteImport.update({
+  id: '/palpites_/top4',
+  path: '/palpites/top4',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPerebaUser_idRoute = AppPerebaUser_idRouteImport.update({
+  id: '/pereba/$user_id',
+  path: '/pereba/$user_id',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPesquisaSlugRoute = AppPesquisaSlugRouteImport.update({
+  id: '/pesquisa/$slug',
+  path: '/pesquisa/$slug',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAdminCompeticaoSlugRoute = AppAdminCompeticaoSlugRouteImport.update({
+  id: '/competicao/$slug',
+  path: '/competicao/$slug',
   getParentRoute: () => AppAdminRoute,
 } as any)
-const AppAdminConfiguracoesRoute = AppAdminConfiguracoesRouteImport.update({
-  id: '/configuracoes',
-  path: '/configuracoes',
+const AppAdminPesquisasIdRoute = AppAdminPesquisasIdRouteImport.update({
+  id: '/pesquisas_/$id',
+  path: '/pesquisas/$id',
   getParentRoute: () => AppAdminRoute,
 } as any)
-const AppAdminChampionsRoute = AppAdminChampionsRouteImport.update({
-  id: '/champions',
-  path: '/champions',
-  getParentRoute: () => AppAdminRoute,
+const AppJogoMatch_idDetalhesRoute = AppJogoMatch_idDetalhesRouteImport.update({
+  id: '/jogo/$match_id/detalhes',
+  path: '/jogo/$match_id/detalhes',
+  getParentRoute: () => AppRoute,
 } as any)
-const AppAdminBoletinsRoute = AppAdminBoletinsRouteImport.update({
-  id: '/boletins',
-  path: '/boletins',
-  getParentRoute: () => AppAdminRoute,
-} as any)
-const AppAdminAuditoriaRoute = AppAdminAuditoriaRouteImport.update({
-  id: '/auditoria',
-  path: '/auditoria',
-  getParentRoute: () => AppAdminRoute,
+const AppJogoMatch_idPalpitesRoute = AppJogoMatch_idPalpitesRouteImport.update({
+  id: '/jogo/$match_id/palpites',
+  path: '/jogo/$match_id/palpites',
+  getParentRoute: () => AppRoute,
 } as any)
 const AppPalpitesTop4EstatisticasRoute =
   AppPalpitesTop4EstatisticasRouteImport.update({
@@ -370,26 +390,6 @@ const AppPalpitesTop4EstatisticasRoute =
     path: '/palpites/top4/estatisticas',
     getParentRoute: () => AppRoute,
   } as any)
-const AppJogoMatch_idPalpitesRoute = AppJogoMatch_idPalpitesRouteImport.update({
-  id: '/jogo/$match_id/palpites',
-  path: '/jogo/$match_id/palpites',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppJogoMatch_idDetalhesRoute = AppJogoMatch_idDetalhesRouteImport.update({
-  id: '/jogo/$match_id/detalhes',
-  path: '/jogo/$match_id/detalhes',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppAdminPesquisasIdRoute = AppAdminPesquisasIdRouteImport.update({
-  id: '/pesquisas_/$id',
-  path: '/pesquisas/$id',
-  getParentRoute: () => AppAdminRoute,
-} as any)
-const AppAdminCompeticaoSlugRoute = AppAdminCompeticaoSlugRouteImport.update({
-  id: '/competicao/$slug',
-  path: '/competicao/$slug',
-  getParentRoute: () => AppAdminRoute,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -799,74 +799,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/regras': {
-      id: '/regras'
-      path: '/regras'
-      fullPath: '/regras'
-      preLoaderRoute: typeof RegrasRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/redefinir-senha': {
-      id: '/redefinir-senha'
-      path: '/redefinir-senha'
-      fullPath: '/redefinir-senha'
-      preLoaderRoute: typeof RedefinirSenhaRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/manutencao': {
-      id: '/manutencao'
-      path: '/manutencao'
-      fullPath: '/manutencao'
-      preLoaderRoute: typeof ManutencaoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/login': {
-      id: '/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/esqueci-senha': {
-      id: '/esqueci-senha'
-      path: '/esqueci-senha'
-      fullPath: '/esqueci-senha'
-      preLoaderRoute: typeof EsqueciSenhaRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/demo': {
-      id: '/demo'
-      path: '/demo'
-      fullPath: '/demo'
-      preLoaderRoute: typeof DemoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/completar-perfil': {
-      id: '/completar-perfil'
-      path: '/completar-perfil'
-      fullPath: '/completar-perfil'
-      preLoaderRoute: typeof CompletarPerfilRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/champions': {
-      id: '/champions'
-      path: '/champions'
-      fullPath: '/champions'
-      preLoaderRoute: typeof ChampionsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/cadastro-nao-aprovado': {
-      id: '/cadastro-nao-aprovado'
-      path: '/cadastro-nao-aprovado'
-      fullPath: '/cadastro-nao-aprovado'
-      preLoaderRoute: typeof CadastroNaoAprovadoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/app': {
-      id: '/app'
-      path: '/app'
-      fullPath: '/app'
-      preLoaderRoute: typeof AppRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/aguardando-aprovacao': {
@@ -876,11 +813,74 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AguardandoAprovacaoRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/app': {
+      id: '/app'
+      path: '/app'
+      fullPath: '/app'
+      preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cadastro-nao-aprovado': {
+      id: '/cadastro-nao-aprovado'
+      path: '/cadastro-nao-aprovado'
+      fullPath: '/cadastro-nao-aprovado'
+      preLoaderRoute: typeof CadastroNaoAprovadoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/champions': {
+      id: '/champions'
+      path: '/champions'
+      fullPath: '/champions'
+      preLoaderRoute: typeof ChampionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/completar-perfil': {
+      id: '/completar-perfil'
+      path: '/completar-perfil'
+      fullPath: '/completar-perfil'
+      preLoaderRoute: typeof CompletarPerfilRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/demo': {
+      id: '/demo'
+      path: '/demo'
+      fullPath: '/demo'
+      preLoaderRoute: typeof DemoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/esqueci-senha': {
+      id: '/esqueci-senha'
+      path: '/esqueci-senha'
+      fullPath: '/esqueci-senha'
+      preLoaderRoute: typeof EsqueciSenhaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/manutencao': {
+      id: '/manutencao'
+      path: '/manutencao'
+      fullPath: '/manutencao'
+      preLoaderRoute: typeof ManutencaoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/redefinir-senha': {
+      id: '/redefinir-senha'
+      path: '/redefinir-senha'
+      fullPath: '/redefinir-senha'
+      preLoaderRoute: typeof RedefinirSenhaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/regras': {
+      id: '/regras'
+      path: '/regras'
+      fullPath: '/regras'
+      preLoaderRoute: typeof RegrasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/app/': {
@@ -890,109 +890,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRoute
     }
-    '/cadastro/$token': {
-      id: '/cadastro/$token'
-      path: '/cadastro/$token'
-      fullPath: '/cadastro/$token'
-      preLoaderRoute: typeof CadastroTokenRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/app/wrapped': {
-      id: '/app/wrapped'
-      path: '/wrapped'
-      fullPath: '/app/wrapped'
-      preLoaderRoute: typeof AppWrappedRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/times': {
-      id: '/app/times'
-      path: '/times'
-      fullPath: '/app/times'
-      preLoaderRoute: typeof AppTimesRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/simulador': {
-      id: '/app/simulador'
-      path: '/simulador'
-      fullPath: '/app/simulador'
-      preLoaderRoute: typeof AppSimuladorRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/ranking': {
-      id: '/app/ranking'
-      path: '/ranking'
-      fullPath: '/app/ranking'
-      preLoaderRoute: typeof AppRankingRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/quotas': {
-      id: '/app/quotas'
-      path: '/quotas'
-      fullPath: '/app/quotas'
-      preLoaderRoute: typeof AppQuotasRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/premio': {
-      id: '/app/premio'
-      path: '/premio'
-      fullPath: '/app/premio'
-      preLoaderRoute: typeof AppPremioRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/perfil': {
-      id: '/app/perfil'
-      path: '/perfil'
-      fullPath: '/app/perfil'
-      preLoaderRoute: typeof AppPerfilRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/palpites': {
-      id: '/app/palpites'
-      path: '/palpites'
-      fullPath: '/app/palpites'
-      preLoaderRoute: typeof AppPalpitesRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/jogos': {
-      id: '/app/jogos'
-      path: '/jogos'
-      fullPath: '/app/jogos'
-      preLoaderRoute: typeof AppJogosRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/feminina': {
-      id: '/app/feminina'
-      path: '/feminina'
-      fullPath: '/app/feminina'
-      preLoaderRoute: typeof AppFemininaRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/estadios': {
-      id: '/app/estadios'
-      path: '/estadios'
-      fullPath: '/app/estadios'
-      preLoaderRoute: typeof AppEstadiosRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/copa2026': {
-      id: '/app/copa2026'
-      path: '/copa2026'
-      fullPath: '/app/copa2026'
-      preLoaderRoute: typeof AppCopa2026RouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/comprar-quota': {
-      id: '/app/comprar-quota'
-      path: '/comprar-quota'
-      fullPath: '/app/comprar-quota'
-      preLoaderRoute: typeof AppComprarQuotaRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/champions': {
-      id: '/app/champions'
-      path: '/champions'
-      fullPath: '/app/champions'
-      preLoaderRoute: typeof AppChampionsRouteImport
+    '/app/admin': {
+      id: '/app/admin'
+      path: '/admin'
+      fullPath: '/app/admin'
+      preLoaderRoute: typeof AppAdminRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/boletins': {
@@ -1002,200 +904,116 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppBoletinsRouteImport
       parentRoute: typeof AppRoute
     }
-    '/app/admin': {
-      id: '/app/admin'
-      path: '/admin'
-      fullPath: '/app/admin'
-      preLoaderRoute: typeof AppAdminRouteImport
+    '/app/champions': {
+      id: '/app/champions'
+      path: '/champions'
+      fullPath: '/app/champions'
+      preLoaderRoute: typeof AppChampionsRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/app/comprar-quota': {
+      id: '/app/comprar-quota'
+      path: '/comprar-quota'
+      fullPath: '/app/comprar-quota'
+      preLoaderRoute: typeof AppComprarQuotaRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/copa2026': {
+      id: '/app/copa2026'
+      path: '/copa2026'
+      fullPath: '/app/copa2026'
+      preLoaderRoute: typeof AppCopa2026RouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/estadios': {
+      id: '/app/estadios'
+      path: '/estadios'
+      fullPath: '/app/estadios'
+      preLoaderRoute: typeof AppEstadiosRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/feminina': {
+      id: '/app/feminina'
+      path: '/feminina'
+      fullPath: '/app/feminina'
+      preLoaderRoute: typeof AppFemininaRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/jogos': {
+      id: '/app/jogos'
+      path: '/jogos'
+      fullPath: '/app/jogos'
+      preLoaderRoute: typeof AppJogosRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/palpites': {
+      id: '/app/palpites'
+      path: '/palpites'
+      fullPath: '/app/palpites'
+      preLoaderRoute: typeof AppPalpitesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/perfil': {
+      id: '/app/perfil'
+      path: '/perfil'
+      fullPath: '/app/perfil'
+      preLoaderRoute: typeof AppPerfilRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/premio': {
+      id: '/app/premio'
+      path: '/premio'
+      fullPath: '/app/premio'
+      preLoaderRoute: typeof AppPremioRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/quotas': {
+      id: '/app/quotas'
+      path: '/quotas'
+      fullPath: '/app/quotas'
+      preLoaderRoute: typeof AppQuotasRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/ranking': {
+      id: '/app/ranking'
+      path: '/ranking'
+      fullPath: '/app/ranking'
+      preLoaderRoute: typeof AppRankingRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/simulador': {
+      id: '/app/simulador'
+      path: '/simulador'
+      fullPath: '/app/simulador'
+      preLoaderRoute: typeof AppSimuladorRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/times': {
+      id: '/app/times'
+      path: '/times'
+      fullPath: '/app/times'
+      preLoaderRoute: typeof AppTimesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/wrapped': {
+      id: '/app/wrapped'
+      path: '/wrapped'
+      fullPath: '/app/wrapped'
+      preLoaderRoute: typeof AppWrappedRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/cadastro/$token': {
+      id: '/cadastro/$token'
+      path: '/cadastro/$token'
+      fullPath: '/cadastro/$token'
+      preLoaderRoute: typeof CadastroTokenRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/app/admin/': {
       id: '/app/admin/'
       path: '/'
       fullPath: '/app/admin/'
       preLoaderRoute: typeof AppAdminIndexRouteImport
-      parentRoute: typeof AppAdminRoute
-    }
-    '/app/pesquisa/$slug': {
-      id: '/app/pesquisa/$slug'
-      path: '/pesquisa/$slug'
-      fullPath: '/app/pesquisa/$slug'
-      preLoaderRoute: typeof AppPesquisaSlugRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/pereba/$user_id': {
-      id: '/app/pereba/$user_id'
-      path: '/pereba/$user_id'
-      fullPath: '/app/pereba/$user_id'
-      preLoaderRoute: typeof AppPerebaUser_idRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/palpites_/top4': {
-      id: '/app/palpites_/top4'
-      path: '/palpites/top4'
-      fullPath: '/app/palpites/top4'
-      preLoaderRoute: typeof AppPalpitesTop4RouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/pagamento/$quota_id': {
-      id: '/app/pagamento/$quota_id'
-      path: '/pagamento/$quota_id'
-      fullPath: '/app/pagamento/$quota_id'
-      preLoaderRoute: typeof AppPagamentoQuota_idRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/pagamento-lote/$lote_id': {
-      id: '/app/pagamento-lote/$lote_id'
-      path: '/pagamento-lote/$lote_id'
-      fullPath: '/app/pagamento-lote/$lote_id'
-      preLoaderRoute: typeof AppPagamentoLoteLote_idRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/inscricao/$slug': {
-      id: '/app/inscricao/$slug'
-      path: '/inscricao/$slug'
-      fullPath: '/app/inscricao/$slug'
-      preLoaderRoute: typeof AppInscricaoSlugRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/boletim/$data': {
-      id: '/app/boletim/$data'
-      path: '/boletim/$data'
-      fullPath: '/app/boletim/$data'
-      preLoaderRoute: typeof AppBoletimDataRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/admin/sync': {
-      id: '/app/admin/sync'
-      path: '/sync'
-      fullPath: '/app/admin/sync'
-      preLoaderRoute: typeof AppAdminSyncRouteImport
-      parentRoute: typeof AppAdminRoute
-    }
-    '/app/admin/saude': {
-      id: '/app/admin/saude'
-      path: '/saude'
-      fullPath: '/app/admin/saude'
-      preLoaderRoute: typeof AppAdminSaudeRouteImport
-      parentRoute: typeof AppAdminRoute
-    }
-    '/app/admin/reportes': {
-      id: '/app/admin/reportes'
-      path: '/reportes'
-      fullPath: '/app/admin/reportes'
-      preLoaderRoute: typeof AppAdminReportesRouteImport
-      parentRoute: typeof AppAdminRoute
-    }
-    '/app/admin/relatorios': {
-      id: '/app/admin/relatorios'
-      path: '/relatorios'
-      fullPath: '/app/admin/relatorios'
-      preLoaderRoute: typeof AppAdminRelatoriosRouteImport
-      parentRoute: typeof AppAdminRoute
-    }
-    '/app/admin/quotas': {
-      id: '/app/admin/quotas'
-      path: '/quotas'
-      fullPath: '/app/admin/quotas'
-      preLoaderRoute: typeof AppAdminQuotasRouteImport
-      parentRoute: typeof AppAdminRoute
-    }
-    '/app/admin/premiacao': {
-      id: '/app/admin/premiacao'
-      path: '/premiacao'
-      fullPath: '/app/admin/premiacao'
-      preLoaderRoute: typeof AppAdminPremiacaoRouteImport
-      parentRoute: typeof AppAdminRoute
-    }
-    '/app/admin/pesquisas': {
-      id: '/app/admin/pesquisas'
-      path: '/pesquisas'
-      fullPath: '/app/admin/pesquisas'
-      preLoaderRoute: typeof AppAdminPesquisasRouteImport
-      parentRoute: typeof AppAdminRoute
-    }
-    '/app/admin/perfis-personalidade': {
-      id: '/app/admin/perfis-personalidade'
-      path: '/perfis-personalidade'
-      fullPath: '/app/admin/perfis-personalidade'
-      preLoaderRoute: typeof AppAdminPerfisPersonalidadeRouteImport
-      parentRoute: typeof AppAdminRoute
-    }
-    '/app/admin/perfis': {
-      id: '/app/admin/perfis'
-      path: '/perfis'
-      fullPath: '/app/admin/perfis'
-      preLoaderRoute: typeof AppAdminPerfisRouteImport
-      parentRoute: typeof AppAdminRoute
-    }
-    '/app/admin/pagamentos': {
-      id: '/app/admin/pagamentos'
-      path: '/pagamentos'
-      fullPath: '/app/admin/pagamentos'
-      preLoaderRoute: typeof AppAdminPagamentosRouteImport
-      parentRoute: typeof AppAdminRoute
-    }
-    '/app/admin/nova-competicao': {
-      id: '/app/admin/nova-competicao'
-      path: '/nova-competicao'
-      fullPath: '/app/admin/nova-competicao'
-      preLoaderRoute: typeof AppAdminNovaCompeticaoRouteImport
-      parentRoute: typeof AppAdminRoute
-    }
-    '/app/admin/jogos': {
-      id: '/app/admin/jogos'
-      path: '/jogos'
-      fullPath: '/app/admin/jogos'
-      preLoaderRoute: typeof AppAdminJogosRouteImport
-      parentRoute: typeof AppAdminRoute
-    }
-    '/app/admin/financeiro': {
-      id: '/app/admin/financeiro'
-      path: '/financeiro'
-      fullPath: '/app/admin/financeiro'
-      preLoaderRoute: typeof AppAdminFinanceiroRouteImport
-      parentRoute: typeof AppAdminRoute
-    }
-    '/app/admin/encerrar-copa': {
-      id: '/app/admin/encerrar-copa'
-      path: '/encerrar-copa'
-      fullPath: '/app/admin/encerrar-copa'
-      preLoaderRoute: typeof AppAdminEncerrarCopaRouteImport
-      parentRoute: typeof AppAdminRoute
-    }
-    '/app/admin/copa2026': {
-      id: '/app/admin/copa2026'
-      path: '/copa2026'
-      fullPath: '/app/admin/copa2026'
-      preLoaderRoute: typeof AppAdminCopa2026RouteImport
-      parentRoute: typeof AppAdminRoute
-    }
-    '/app/admin/convites': {
-      id: '/app/admin/convites'
-      path: '/convites'
-      fullPath: '/app/admin/convites'
-      preLoaderRoute: typeof AppAdminConvitesRouteImport
-      parentRoute: typeof AppAdminRoute
-    }
-    '/app/admin/configuracoes': {
-      id: '/app/admin/configuracoes'
-      path: '/configuracoes'
-      fullPath: '/app/admin/configuracoes'
-      preLoaderRoute: typeof AppAdminConfiguracoesRouteImport
-      parentRoute: typeof AppAdminRoute
-    }
-    '/app/admin/champions': {
-      id: '/app/admin/champions'
-      path: '/champions'
-      fullPath: '/app/admin/champions'
-      preLoaderRoute: typeof AppAdminChampionsRouteImport
-      parentRoute: typeof AppAdminRoute
-    }
-    '/app/admin/boletins': {
-      id: '/app/admin/boletins'
-      path: '/boletins'
-      fullPath: '/app/admin/boletins'
-      preLoaderRoute: typeof AppAdminBoletinsRouteImport
       parentRoute: typeof AppAdminRoute
     }
     '/app/admin/auditoria': {
@@ -1205,11 +1023,207 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAdminAuditoriaRouteImport
       parentRoute: typeof AppAdminRoute
     }
-    '/app/palpites_/top4_/estatisticas': {
-      id: '/app/palpites_/top4_/estatisticas'
-      path: '/palpites/top4/estatisticas'
-      fullPath: '/app/palpites/top4/estatisticas'
-      preLoaderRoute: typeof AppPalpitesTop4EstatisticasRouteImport
+    '/app/admin/boletins': {
+      id: '/app/admin/boletins'
+      path: '/boletins'
+      fullPath: '/app/admin/boletins'
+      preLoaderRoute: typeof AppAdminBoletinsRouteImport
+      parentRoute: typeof AppAdminRoute
+    }
+    '/app/admin/champions': {
+      id: '/app/admin/champions'
+      path: '/champions'
+      fullPath: '/app/admin/champions'
+      preLoaderRoute: typeof AppAdminChampionsRouteImport
+      parentRoute: typeof AppAdminRoute
+    }
+    '/app/admin/configuracoes': {
+      id: '/app/admin/configuracoes'
+      path: '/configuracoes'
+      fullPath: '/app/admin/configuracoes'
+      preLoaderRoute: typeof AppAdminConfiguracoesRouteImport
+      parentRoute: typeof AppAdminRoute
+    }
+    '/app/admin/convites': {
+      id: '/app/admin/convites'
+      path: '/convites'
+      fullPath: '/app/admin/convites'
+      preLoaderRoute: typeof AppAdminConvitesRouteImport
+      parentRoute: typeof AppAdminRoute
+    }
+    '/app/admin/copa2026': {
+      id: '/app/admin/copa2026'
+      path: '/copa2026'
+      fullPath: '/app/admin/copa2026'
+      preLoaderRoute: typeof AppAdminCopa2026RouteImport
+      parentRoute: typeof AppAdminRoute
+    }
+    '/app/admin/encerrar-copa': {
+      id: '/app/admin/encerrar-copa'
+      path: '/encerrar-copa'
+      fullPath: '/app/admin/encerrar-copa'
+      preLoaderRoute: typeof AppAdminEncerrarCopaRouteImport
+      parentRoute: typeof AppAdminRoute
+    }
+    '/app/admin/financeiro': {
+      id: '/app/admin/financeiro'
+      path: '/financeiro'
+      fullPath: '/app/admin/financeiro'
+      preLoaderRoute: typeof AppAdminFinanceiroRouteImport
+      parentRoute: typeof AppAdminRoute
+    }
+    '/app/admin/jogos': {
+      id: '/app/admin/jogos'
+      path: '/jogos'
+      fullPath: '/app/admin/jogos'
+      preLoaderRoute: typeof AppAdminJogosRouteImport
+      parentRoute: typeof AppAdminRoute
+    }
+    '/app/admin/nova-competicao': {
+      id: '/app/admin/nova-competicao'
+      path: '/nova-competicao'
+      fullPath: '/app/admin/nova-competicao'
+      preLoaderRoute: typeof AppAdminNovaCompeticaoRouteImport
+      parentRoute: typeof AppAdminRoute
+    }
+    '/app/admin/pagamentos': {
+      id: '/app/admin/pagamentos'
+      path: '/pagamentos'
+      fullPath: '/app/admin/pagamentos'
+      preLoaderRoute: typeof AppAdminPagamentosRouteImport
+      parentRoute: typeof AppAdminRoute
+    }
+    '/app/admin/perfis': {
+      id: '/app/admin/perfis'
+      path: '/perfis'
+      fullPath: '/app/admin/perfis'
+      preLoaderRoute: typeof AppAdminPerfisRouteImport
+      parentRoute: typeof AppAdminRoute
+    }
+    '/app/admin/perfis-personalidade': {
+      id: '/app/admin/perfis-personalidade'
+      path: '/perfis-personalidade'
+      fullPath: '/app/admin/perfis-personalidade'
+      preLoaderRoute: typeof AppAdminPerfisPersonalidadeRouteImport
+      parentRoute: typeof AppAdminRoute
+    }
+    '/app/admin/pesquisas': {
+      id: '/app/admin/pesquisas'
+      path: '/pesquisas'
+      fullPath: '/app/admin/pesquisas'
+      preLoaderRoute: typeof AppAdminPesquisasRouteImport
+      parentRoute: typeof AppAdminRoute
+    }
+    '/app/admin/premiacao': {
+      id: '/app/admin/premiacao'
+      path: '/premiacao'
+      fullPath: '/app/admin/premiacao'
+      preLoaderRoute: typeof AppAdminPremiacaoRouteImport
+      parentRoute: typeof AppAdminRoute
+    }
+    '/app/admin/quotas': {
+      id: '/app/admin/quotas'
+      path: '/quotas'
+      fullPath: '/app/admin/quotas'
+      preLoaderRoute: typeof AppAdminQuotasRouteImport
+      parentRoute: typeof AppAdminRoute
+    }
+    '/app/admin/relatorios': {
+      id: '/app/admin/relatorios'
+      path: '/relatorios'
+      fullPath: '/app/admin/relatorios'
+      preLoaderRoute: typeof AppAdminRelatoriosRouteImport
+      parentRoute: typeof AppAdminRoute
+    }
+    '/app/admin/reportes': {
+      id: '/app/admin/reportes'
+      path: '/reportes'
+      fullPath: '/app/admin/reportes'
+      preLoaderRoute: typeof AppAdminReportesRouteImport
+      parentRoute: typeof AppAdminRoute
+    }
+    '/app/admin/saude': {
+      id: '/app/admin/saude'
+      path: '/saude'
+      fullPath: '/app/admin/saude'
+      preLoaderRoute: typeof AppAdminSaudeRouteImport
+      parentRoute: typeof AppAdminRoute
+    }
+    '/app/admin/sync': {
+      id: '/app/admin/sync'
+      path: '/sync'
+      fullPath: '/app/admin/sync'
+      preLoaderRoute: typeof AppAdminSyncRouteImport
+      parentRoute: typeof AppAdminRoute
+    }
+    '/app/boletim/$data': {
+      id: '/app/boletim/$data'
+      path: '/boletim/$data'
+      fullPath: '/app/boletim/$data'
+      preLoaderRoute: typeof AppBoletimDataRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/inscricao/$slug': {
+      id: '/app/inscricao/$slug'
+      path: '/inscricao/$slug'
+      fullPath: '/app/inscricao/$slug'
+      preLoaderRoute: typeof AppInscricaoSlugRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/pagamento-lote/$lote_id': {
+      id: '/app/pagamento-lote/$lote_id'
+      path: '/pagamento-lote/$lote_id'
+      fullPath: '/app/pagamento-lote/$lote_id'
+      preLoaderRoute: typeof AppPagamentoLoteLote_idRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/pagamento/$quota_id': {
+      id: '/app/pagamento/$quota_id'
+      path: '/pagamento/$quota_id'
+      fullPath: '/app/pagamento/$quota_id'
+      preLoaderRoute: typeof AppPagamentoQuota_idRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/palpites_/top4': {
+      id: '/app/palpites_/top4'
+      path: '/palpites/top4'
+      fullPath: '/app/palpites/top4'
+      preLoaderRoute: typeof AppPalpitesTop4RouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/pereba/$user_id': {
+      id: '/app/pereba/$user_id'
+      path: '/pereba/$user_id'
+      fullPath: '/app/pereba/$user_id'
+      preLoaderRoute: typeof AppPerebaUser_idRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/pesquisa/$slug': {
+      id: '/app/pesquisa/$slug'
+      path: '/pesquisa/$slug'
+      fullPath: '/app/pesquisa/$slug'
+      preLoaderRoute: typeof AppPesquisaSlugRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/admin/competicao/$slug': {
+      id: '/app/admin/competicao/$slug'
+      path: '/competicao/$slug'
+      fullPath: '/app/admin/competicao/$slug'
+      preLoaderRoute: typeof AppAdminCompeticaoSlugRouteImport
+      parentRoute: typeof AppAdminRoute
+    }
+    '/app/admin/pesquisas_/$id': {
+      id: '/app/admin/pesquisas_/$id'
+      path: '/pesquisas/$id'
+      fullPath: '/app/admin/pesquisas/$id'
+      preLoaderRoute: typeof AppAdminPesquisasIdRouteImport
+      parentRoute: typeof AppAdminRoute
+    }
+    '/app/jogo/$match_id/detalhes': {
+      id: '/app/jogo/$match_id/detalhes'
+      path: '/jogo/$match_id/detalhes'
+      fullPath: '/app/jogo/$match_id/detalhes'
+      preLoaderRoute: typeof AppJogoMatch_idDetalhesRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/jogo/$match_id/palpites': {
@@ -1219,26 +1233,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppJogoMatch_idPalpitesRouteImport
       parentRoute: typeof AppRoute
     }
-    '/app/jogo/$match_id/detalhes': {
-      id: '/app/jogo/$match_id/detalhes'
-      path: '/jogo/$match_id/detalhes'
-      fullPath: '/app/jogo/$match_id/detalhes'
-      preLoaderRoute: typeof AppJogoMatch_idDetalhesRouteImport
+    '/app/palpites_/top4_/estatisticas': {
+      id: '/app/palpites_/top4_/estatisticas'
+      path: '/palpites/top4/estatisticas'
+      fullPath: '/app/palpites/top4/estatisticas'
+      preLoaderRoute: typeof AppPalpitesTop4EstatisticasRouteImport
       parentRoute: typeof AppRoute
-    }
-    '/app/admin/pesquisas_/$id': {
-      id: '/app/admin/pesquisas_/$id'
-      path: '/pesquisas/$id'
-      fullPath: '/app/admin/pesquisas/$id'
-      preLoaderRoute: typeof AppAdminPesquisasIdRouteImport
-      parentRoute: typeof AppAdminRoute
-    }
-    '/app/admin/competicao/$slug': {
-      id: '/app/admin/competicao/$slug'
-      path: '/competicao/$slug'
-      fullPath: '/app/admin/competicao/$slug'
-      preLoaderRoute: typeof AppAdminCompeticaoSlugRouteImport
-      parentRoute: typeof AppAdminRoute
     }
   }
 }
