@@ -2099,6 +2099,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      congelar_regulamento: { Args: { p_slug: string }; Returns: Json }
       consume_invite: { Args: { p_token: string }; Returns: boolean }
       criar_competicao: { Args: { p_payload: Json }; Returns: Json }
       demo_copa2026: { Args: Record<PropertyKey, never>; Returns: Json }
@@ -2373,6 +2374,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      mudar_status_competicao: {
+        Args: { p_novo_status: string; p_slug: string }
+        Returns: Json
+      }
       nomear_promotor: {
         Args: { p_slug: string; p_user_id: string }
         Returns: Json
@@ -2399,6 +2404,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      recompute_pesos_competicao: {
+        Args: { p_competicao_id: string; p_match_ids?: string[] }
+        Returns: number
+      }
       registrar_devolucao: {
         Args: {
           p_descricao?: string
@@ -2406,6 +2415,10 @@ export type Database = {
           p_user_id: string
           p_valor: number
         }
+        Returns: Json
+      }
+      registrar_errata: {
+        Args: { p_slug: string; p_texto: string }
         Returns: Json
       }
       rejeitar_lote: {
