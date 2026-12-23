@@ -68,9 +68,7 @@ function AdminPlataforma() {
         ) : (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {(competicoes ?? []).map((c) => {
-              const to =
-                consoleBySlug[c.slug] ??
-                (c.status !== "rascunho" ? `/app/admin/competicao/${c.slug}` : undefined);
+              const to = consoleBySlug[c.slug] ?? `/app/admin/competicao/${c.slug}`;
               const inner = (
                 <>
                   <div className="flex flex-wrap items-center gap-2">
@@ -102,7 +100,7 @@ function AdminPlataforma() {
                   </div>
                 </>
               );
-              return to ? (
+              return (
                 <Link
                   key={c.id}
                   to={to}
@@ -110,11 +108,6 @@ function AdminPlataforma() {
                 >
                   {inner}
                 </Link>
-              ) : (
-                <div key={c.id} className="rounded-2xl border border-dashed border-border bg-card/50 p-4" title="Console nasce quando sair do rascunho">
-                  {inner}
-                  <p className="mt-2 text-[11px] italic text-muted-foreground">Console nasce quando sair do rascunho.</p>
-                </div>
               );
             })}
           </div>
